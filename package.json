@@ -1,0 +1,18 @@
+{
+  "name": "almaty-travel",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=26"
+  },
+  "workspaces": [
+    "frontend",
+    "backend"
+  ],
+  "scripts": {
+    "dev": "node --env-file-if-exists=.env scripts/dev.js",
+    "build": "npm run build -w frontend",
+    "api": "node --env-file-if-exists=.env backend/src/server.js",
+    "start": "node --env-file-if-exists=.env scripts/start.js"
+  }
+}

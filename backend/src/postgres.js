@@ -1,0 +1,195 @@
+import { readFileSync } from "node:fs";
+import { randomBytes } from "node:crypto";
+import { checkEvent, checkInquiry, stages } from "./validation.js";
+
+export async function initialize(client) {
+  await client.query("BEGIN");
+  try {
+    await client.query("SELECT pg_advisory_xact_lock(28377412)");
+    await client.query(
+      readFileSync(new URL("../schema/postgres.sql", import.meta.url), "utf8"),
+    );
+    const seed = JSON.parse(
+      readFileSync(new URL("./seed.json", import.meta.url), "utf8"),
+    );
+    for (const [i, { id, ...body }] of seed.entries())
+      await client.query(
+        "INSERT INTO almaty_travel.content(id,position,draft,published) VALUES ($1,$2,$3,$3) ON CONFLICT(id) DO NOTHING",
+        [id, i, body],
+      );
+    await client.query("COMMIT");
+  } catch (e) {
+    await client.query("ROLLBACK");
+    throw e;
+  }
+}
+export function repositories(pool) {
+  const rows = async (sql, args = []) => (await pool.query(sql, args)).rows;
+  const count = async (sql, args) => (await pool.query(sql, args)).rowCount;
+  const store = {
+    async publicContent() {
+      return (
+        await rows(
+          "SELECT id,published FROM almaty_travel.content WHERE visible ORDER BY coalesce((published->>'priority')::int,position*10),position,id",
+        )
+      ).map((r) => ({ id: r.id, ...r.published }));
+    },
+    async drafts() {
+      return (
+        await rows(
+          "SELECT *, (NOT visible OR draft<>published) AS changed FROM almaty_travel.content ORDER BY position,id",
+        )
+      ).map(({ id, position, draft, version, visible, changed }) => ({
+        id,
+        position,
+        ...draft,
+        version,
+        visible,
+        changed,
+      }));
+    },
+    save: (id, v, body) =>
+      count(
+        "UPDATE almaty_travel.content SET draft=$3,version=version+1 WHERE id=$1 AND version=$2",
+        [id, v, body],
+      ),
+    publish: (id, v) =>
+      count(
+        "UPDATE almaty_travel.content SET published=draft,visible=true,version=version+1 WHERE id=$1 AND version=$2",
+        [id, v],
+      ),
+    archive: (id, v) =>
+      count(
+        "UPDATE almaty_travel.content SET visible=false,version=version+1 WHERE id=$1 AND version=$2 AND id<>'home'",
+        [id, v],
+      ),
+    add: (id, body) =>
+      count(
+        "INSERT INTO almaty_travel.content(id,position,draft,published,visible) SELECT $1,coalesce(max(position),0)+1,$2,$2,false FROM almaty_travel.content",
+        [id, body],
+      ),
+    close: () => pool.end(),
+  };
+  const sales = {
+    async log(data, tours) {
+      const event = checkEvent(data, tours);
+      if (!event) return false;
+      const now = Math.floor(Date.now() / 1000);
+      await pool.query(
+        "INSERT INTO almaty_travel.visits VALUES($1,$2,$3) ON CONFLICT DO NOTHING",
+        [data.visit, event.source, now],
+      );
+      await pool.query(
+        "INSERT INTO almaty_travel.events(id,visit,kind,section,tour,seconds,stamp) VALUES($1,$2,$3,$4,$5,$6,$7) ON CONFLICT(id) DO NOTHING",
+        [
+          data.id,
+          data.visit,
+          data.kind,
+          data.section,
+          data.tour || "",
+          event.seconds,
+          now,
+        ],
+      );
+      return true;
+    },
+    async inquiry(data, tours) {
+      if (!checkInquiry(data, tours)) return null;
+      const result = await rows(
+        `INSERT INTO almaty_travel.leads AS old VALUES($1,$2,$3,$4,$5,'prepared',$6,$7)
+       ON CONFLICT(request_id) DO UPDATE SET request_id=excluded.request_id WHERE old.tour=excluded.tour AND old.date=excluded.date AND old.guests=excluded.guests RETURNING code`,
+        [
+          randomBytes(5).toString("hex").toUpperCase(),
+          data.tour,
+          data.date,
+          data.guests,
+          data.visit || null,
+          Math.floor(Date.now() / 1000),
+          data.requestId,
+        ],
+      );
+      return result[0]?.code || null;
+    },
+    async update(code, status) {
+      return (
+        stages.includes(status) &&
+        (await count("UPDATE almaty_travel.leads SET status=$1 WHERE code=$2", [
+          status,
+          code,
+        ])) === 1
+      );
+    },
+    async report(days) {
+      const since = [7, 30, 90].includes(days)
+        ? Math.floor(Date.now() / 1000) - days * 86400
+        : 0;
+      const read = (sql) => rows(sql, [since]);
+      const [
+        visits,
+        sources,
+        routes,
+        outcomes,
+        sections,
+        exits,
+        totals,
+        leads,
+      ] = await Promise.all([
+        read(
+          "SELECT count(*)::int n FROM almaty_travel.visits WHERE started >= $1",
+        ),
+        read(
+          "SELECT source,count(*)::int n FROM almaty_travel.visits WHERE started >= $1 GROUP BY source ORDER BY n DESC",
+        ),
+        read(
+          "SELECT tour,(count(DISTINCT visit) FILTER(WHERE kind='tour_view'))::int views,(count(DISTINCT visit) FILTER(WHERE kind='whatsapp_click'))::int clicks FROM almaty_travel.events WHERE stamp >= $1 AND tour<>'' GROUP BY tour",
+        ),
+        read(
+          "SELECT tour,(count(*) FILTER(WHERE status<>'prepared'))::int confirmed,(count(*) FILTER(WHERE status='booked'))::int booked FROM almaty_travel.leads WHERE stamp >= $1 GROUP BY tour",
+        ),
+        read(
+          "SELECT section,sum(seconds)::int seconds FROM almaty_travel.events WHERE stamp >= $1 AND kind='engaged' GROUP BY section ORDER BY seconds DESC",
+        ),
+        read(
+          "SELECT section,count(*)::int n FROM (SELECT DISTINCT ON (visit) section,stamp FROM almaty_travel.events ORDER BY visit,stamp DESC,seq DESC) x WHERE stamp >= $1 AND stamp < extract(epoch FROM now())-1800 GROUP BY section ORDER BY n DESC",
+        ),
+        read(
+          "SELECT count(*)::int prepared,(count(*) FILTER(WHERE status<>'prepared'))::int confirmed,(count(*) FILTER(WHERE status='booked'))::int booked FROM almaty_travel.leads WHERE stamp >= $1",
+        ),
+        read(
+          "SELECT code,tour,date,guests,status FROM almaty_travel.leads WHERE stamp >= $1 ORDER BY stamp DESC,code LIMIT 100",
+        ),
+      ]);
+      return {
+        visits: visits[0].n,
+        sources,
+        routes,
+        outcomes,
+        sections,
+        exits,
+        totals: totals[0],
+        leads,
+      };
+    },
+    close() {},
+  };
+  return { store, sales };
+}
+export async function connectDatabase(connectionString) {
+  const { Pool } = await import("pg");
+  const pool = new Pool({
+    connectionString,
+    ssl: { rejectUnauthorized: true },
+    max: 4,
+    connectionTimeoutMillis: 12000,
+  });
+  const client = await pool.connect();
+  try {
+    await initialize(client);
+  } catch (e) {
+    client.release();
+    await pool.end();
+    throw e;
+  }
+  client.release();
+  return repositories(pool);
+}

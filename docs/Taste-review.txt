@@ -1,0 +1,110 @@
+gate: checking http://127.0.0.1:5173/ (service); this takes a few minutes on a CPU Chrome
+gate: rounds used up; 35 FAIL open
+  FAIL scroll-reveal    section#agency > div.agency-photo.mo-pd  [1440, 390]
+       starts "transform" (0.3 s) the moment it is scrolled into view (an IntersectionObserver) on img
+       fix: show it at rest: no fade, rise or unmask when it is scrolled into view
+  FAIL button-styles    (the page)  [1440]
+       3 button styles on the page: pill, outline #abc2ca x1 ("Выбрать тур"); pill, fill #ffe196 x1 ("Смотреть маршруты"); pill, outline #d9e2da x2 ("Сравнить туры")
+       fix: one primary and one secondary button: one shape, one height per size, one label size
+  FAIL effect-kind      section#agency > div.agency-photo.mo-pd  [1440]
+       1 [data-moment] mark that never runs: picture-develops on section#agency > div.agency-photo.mo-pd (assets/moments/picture-develops/moment.js was never loaded); a moment is judged as one only when it runs
+       fix: load assets/moments/moments.js (system.js does it for a page with [data-moment]) and keep the dealt id, or take the data-moment mark off the section
+  FAIL phone-number     footer#contacts > div.wrap.footergrid > div:nth-of-type(2) > a:nth-of-type(1) "+7 777 525   [1440]
+       a phone number in international format: "+7 777 525 98 85"; a visitor can dial it and reach a stranger (and 1 more like it: again here)
+       fix: drop the number and its tel: link (a "Request a call" form may stand in), unless the brief gives the number
+  FAIL section-height   footer#contacts "AlmatyTravelЧастные путешествия по Казах"  [1440]
+       the section is 335px tall (0.4 screens), 565px short of one screen (900px): every section after the hero is one screen or two, 2px either way (SR-2)
+       fix: set the section to one screen or two (height: calc(var(--h,1) * 100vh), --h 1 or 2) and cut or split its content to fit
+  FAIL section-height   div#root > main > div.wrap "Kazakhstan Travel AgencyВ дороге с 2011 "  [1440]
+       the section is 539px tall (0.6 screens), 361px short of one screen (900px): every section after the hero is one screen or two, 2px either way (SR-2)
+       fix: set the section to one screen or two (height: calc(var(--h,1) * 100vh), --h 1 or 2) and cut or split its content to fit
+  FAIL section-height (screen-short, screen-height) section#routes "Маршруты из Алматы Сравнить турыВсе марш"  [1440]
+       the section is 596px tall (0.7 screens), 304px short of one screen (900px): every section after the hero is one screen or two, 2px either way (SR-2)
+       fix: set the section to one screen or two (height: calc(var(--h,1) * 100vh), --h 1 or 2) and cut or split its content to fit
+  FAIL one-section      footer#contacts "AlmatyTravelЧастные путешествия по Казах"  [1440]
+       the screen at scroll 1469px (the top of section 3) shows 335px of section 4 and the content of 2 sections, over 24px each beside section 3: a screen shows one section (another may peek 8px, 24px WARN) (SR-4)
+       fix: make each section exactly one screen or two, so a screen shows one section and no neighbour peeks
+  FAIL one-section      section#agency > div:nth-of-type(2) > h2 "В дороге с 2011 года"  [1440]
+       the screen at scroll 900px (stride 1) shows 304px of section 3 and the heading of section 3 whole and the content of 2 sections, over 24px each beside section 2: a screen shows one section (another may peek 8px, 24px WAR
+       fix: make each section exactly one screen or two, so a screen shows one section and no neighbour peeks
+  FAIL one-section      section#routes "Маршруты из Алматы Сравнить турыВсе марш"  [1440]
+       the screen at scroll 84px (the top of section 1) shows 84px of section 2 beside section 1: a screen shows one section (another may peek 8px, 24px WARN) (SR-4)
+       fix: make each section exactly one screen or two, so a screen shows one section and no neighbour peeks
+  FAIL one-section      div#root > main > div.wrap "Kazakhstan Travel AgencyВ дороге с 2011 "  [1440]
+       a <div> sits directly in <main>: every part of <main> is a <section> (SR-4)
+       fix: put every block of <main> in a <section>, and give a band its own section instead of a ground inside one
+  FAIL one-heading      section#agency > div:nth-of-type(2) > h2 "В дороге с 2011 года"  [1440]
+       headings of two sections show whole on one screen at 5 of 30 scroll positions (16.7%; at scroll 750, 800, 850, 900px), here with "Маршруты из Алматы": at most 3% on a desktop (SR-5)
+       fix: make the sections one screen tall so their headings sit a screen apart and two never share one
+  FAIL container-edges  div#root "К маршрутамAlmatyTravelМаршрутыОб агентс"  [1440]
+       a <div> at the top of the page, outside header.nav, main, footer.closing and nav.actionbar (SR-6)
+       fix: build the page as header.nav, a main of sections (each one in-flow .wrap plus background layers) and footer.closing
+  FAIL container-edges  div#root > main > section.intro "Казахстан · Алматинская областьЧастные т"  [1440]
+       the section needs exactly one in-flow child .wrap (it has 2 in-flow children, 0 .wrap) (and 3 more like it: "Маршруты из Алматы Сравн", "Kazakhstan Travel Agency", "AlmatyTravelЧастные путе") (SR-6)
+       fix: build the page as header.nav, a main of sections (each one in-flow .wrap plus background layers) and footer.closing
+  FAIL container-edges  div#root > main > section.intro > div.hero "Казахстан · Алматинская областьЧастные т"  [1440]
+       a box runs 0-1440px, outside the container lines of section 1 at 80-1360px: full width is for background layers and grounds only (SR-6)
+       fix: keep it inside the container lines (.wrap): full width is for background layers and grounds only
+  FAIL container-edges  main > section.intro > div.hero > div.hero-shade  [1440]
+       a box runs 0-1440px, outside the container lines of section 1 at 80-1360px: full width is for background layers and grounds only (and 1 more like it: "Свой внедорожник 4×4 Лич") (SR-6)
+       fix: keep it inside the container lines (.wrap): full width is for background layers and grounds only
+  FAIL container-edges  section#agency > div:nth-of-type(2) > h2 "В дороге с 2011 года"  [1440]
+       4 text blocks start on a left line at x 763, 683px from the container's left: text starts on the container's left, or on one split line (x 623, 732, 841) (also "Гид встречает вас у отеля в Алма", "В ноябре гости из Герма
+       fix: start the text on the container's left, or on the one split line every split shares
+  FAIL container-edges  div#root > main > section.intro > div.facts "Свой внедорожник 4×4 Личный гид-водитель"  [1440]
+       a box over half the container wide runs 0-1440px, not on the container's lines at 80-1360px (SR-6)
+       fix: run the picture or box from the container's left line to its right line, or put it in a row or a split
+  FAIL split-pair       section#agency "Kazakhstan Travel AgencyВ дороге с 2011 "  [1440]
+       the two columns of the split start 18px apart at the top (centred on each other): a split's columns are top-aligned, 8px either way (SR-8)
+       fix: top-align both columns of the split (align-items: start)
+  FAIL hero-fill        section#routes "Маршруты из Алматы"  [390]
+       the next section shows on the first screen: it starts at 745px on a 844px screen (the hero ends at 745px)
+       fix: let the hero fill the first screen alone (min-height: 100svh, less above it): nothing of the next section on load
+  FAIL button-styles    section#agency > div:nth-of-type(2) > p:nth-of-type(3) > a.outline "Выбрать маршрут"  [390]
+       one button style (pill, outline #d9e2da) in 2 heights: 38, 50px ("Выбрать маршрут" 50px, "Сравнить туры" 38px)
+       fix: one primary and one secondary button: one shape, one height per size, one label size
+  FAIL off-grid         footer#contacts > div.wrap.bottom > label "Разрешить анонимную статистику этой вкла"  [390]
+       left edge at 41.5px, 23.5px off the page margin at 18px (39 elements)
+       fix: move it onto the page margin, or the column edge its section uses
+  FAIL contrast         div.hero > div.hero-inner > div.hero-content > p "Ваша группа, внедорожник и гид-водитель.  [390]
+       body text over a effect reads at 4.4:1 at its worst tenth (needs 4.5:1), on a busy ground
+       fix: put the text on a calm part of the picture, or on a solid panel
+  FAIL edge-left        div.wrap h2 "В дороге с 2011 года"  [1440]
+       starts at x 763.2; the lines are 80 and the column starts
+       fix: start it on the .wrap left line
+  FAIL edge-left        div.wrap p "Гид встречает вас у отеля в Алма"  [1440]
+       starts at x 763.2; the lines are 80 and the column starts
+       fix: start it on the .wrap left line
+  FAIL edge-left        div.wrap p "В ноябре гости из Германии выбра"  [1440]
+       starts at x 763.2; the lines are 80 and the column starts
+       fix: start it on the .wrap left line
+  FAIL edge-left        div.wrap p "Выбрать маршрут"  [1440]
+       starts at x 763.2; the lines are 80 and the column starts
+       fix: start it on the .wrap left line
+  FAIL edge-right       #contacts div "AlmatyTravelЧастные путешествия "  [1440]
+       ends at x 622.5; the right line is 1360
+       fix: end it on the .wrap right line
+  FAIL edge-left        #contacts div "Связаться с агентством +7 777 52"  [1440]
+       starts at x 642.5; the lines are 80 and the column starts
+       fix: start it on the .wrap left line
+  FAIL edge-left        #contacts div "ИнформацияInstagram ↗Условия бро"  [1440]
+       starts at x 1050; the lines are 80 and the column starts
+       fix: start it on the .wrap left line
+  FAIL edge-left        #contacts label "Разрешить анонимную статистику э"  [1440]
+       starts at x 1051.4; the lines are 80 and the column starts
+       fix: start it on the .wrap left line
+  FAIL screen-short     section.intro section.intro "Казахстан · Алматинская областьЧ"  [1440, 390]
+       816px tall; one screen under the nav is 900px
+       fix: make the section one full screen (--h: 1, layout-v4.md section 2)
+  FAIL hero-fold        section.intro section.intro "Казахстан · Алматинская областьЧ"  [1440, 390]
+       starts at y 84, not under the nav
+       fix: the hero fills the first screen alone, its button inside it
+  FAIL neighbour        section.intro section.intro "Казахстан · Алматинская областьЧ"  [390]
+       framed, 36px of #routes section.routes.wrap "Маршруты из Алматы Сравнить туры" shows
+       fix: keep the next section's heading and picture out of this screen
+  FAIL hero-fold        #routes section.routes.wrap "Маршруты из Алматы Сравнить туры"  [390]
+       shows on the first screen from y 789
+       fix: the hero fills the first screen alone, its button inside it
+  26 WARN (not blocking), first: button-styles section#routes > div.filters > div.pills; copy-headline div.hero > div.hero-inner > div.hero-con; copy-actions header.top > div.top-in > div.top-action; stagger section#agency > div:nth-of-type(2) "KAZ; off-grid header.top > div.top-in > nav > a:nth-of
+Stop fixing: put these open FAILs and the waivers in your report, then finish.
+GATE: OPEN 35 (rounds used up)

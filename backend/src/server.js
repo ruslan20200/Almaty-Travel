@@ -1,0 +1,230 @@
+import { createServer } from "node:http";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { randomBytes } from "node:crypto";
+import { join } from "node:path";
+import { fileURLToPath, pathToFileURL } from "node:url";
+import { salesStore } from "./sales.js";
+import { openStore } from "./store.js";
+
+async function readPayload(req) {
+  if (req.headers["content-type"]?.split(";")[0] !== "application/json")
+    throw new Error("Ожидается JSON");
+  const chunks = [];
+  let bytes = 0;
+  for await (const chunk of req) {
+    bytes += chunk.length;
+    if (bytes > 16384) throw new Error("Слишком большой запрос");
+    chunks.push(chunk);
+  }
+  const body = JSON.parse(Buffer.concat(chunks).toString("utf8"));
+  if (!body || typeof body !== "object" || Array.isArray(body))
+    throw new Error("Требуется версия");
+  return body;
+}
+
+export function startApi({
+  port = 4310,
+  repositories,
+  dataDir = fileURLToPath(new URL("../data/", import.meta.url)),
+} = {}) {
+  let key = process.env.ALMATY_EDITOR_KEY?.trim();
+  if (
+    process.env.NODE_ENV === "production" &&
+    (!key || key.length < 32 || !repositories)
+  )
+    throw new Error(
+      "Configure DATABASE_URL and ALMATY_EDITOR_KEY (32+ characters) for production.",
+    );
+  if (!key || !repositories) mkdirSync(dataDir, { recursive: true });
+  if (!key) {
+    const keyFile = join(dataDir, "editor-key.txt");
+    try {
+      writeFileSync(keyFile, randomBytes(32).toString("hex"), {
+        flag: "wx",
+        mode: 0o600,
+      });
+    } catch (e) {
+      if (e.code !== "EEXIST") throw e;
+    }
+    key = readFileSync(keyFile, "utf8").trim();
+  }
+  if (!key) throw new Error("Empty editor key");
+  const store =
+    repositories?.store ?? openStore(join(dataDir, "content.sqlite"));
+  const sales =
+    repositories?.sales ?? salesStore(join(dataDir, "sales.sqlite"));
+  const server = createServer(async (req, res) => {
+    function send(status, data) {
+      res.writeHead(status, {
+        "Content-Type": "application/json; charset=utf-8",
+        "Cache-Control": "no-store",
+      });
+      res.end(JSON.stringify(data));
+    }
+    const url = req.url.split("?")[0];
+    try {
+      if (url === "/api/content" && req.method === "GET")
+        return send(200, await store.publicContent());
+      async function payload() {
+        try {
+          return await readPayload(req);
+        } catch {
+          return {};
+        }
+      }
+      const tourIds = async () =>
+        (await store.publicContent())
+          .map((r) => r.id)
+          .filter((id) => id !== "home");
+      if (url === "/api/event" && req.method === "POST")
+        return send(
+          (await sales.log(await payload(), await tourIds())) ? 200 : 400,
+          {},
+        );
+      if (url === "/api/inquiry" && req.method === "POST") {
+        const code = await sales.inquiry(await payload(), await tourIds());
+        return code
+          ? send(201, { code })
+          : send(400, { error: "Проверь дату, тур и число гостей" });
+      }
+      if (!url.startsWith("/api/editor/"))
+        return send(404, { error: "Раздел не найден" });
+      if (req.headers.authorization !== "Bearer " + key)
+        return send(401, { error: "Проверь ключ редактора" });
+      if (url === "/api/editor/content" && req.method === "GET")
+        return send(200, await store.drafts());
+      if (url === "/api/editor/sales" && req.method === "GET")
+        return send(
+          200,
+          await sales.report(
+            Number(
+              new URL(req.url, "http://localhost").searchParams.get("days"),
+            ),
+          ),
+        );
+      if (url === "/api/editor/lead" && req.method === "PUT") {
+        const body = await payload();
+        return (await sales.update(body.code, body.status))
+          ? send(200, { ok: true })
+          : send(400, { error: "Неизвестная заявка или статус" });
+      }
+      if (url === "/api/editor/create" && req.method === "POST") {
+        const id = "tour-" + randomBytes(4).toString("hex");
+        await store.add(id, {
+          title: "Новая программа",
+          description: "Добавьте описание маршрута.",
+          days: 1,
+          places: "Алматы",
+          photo: "kaindy.webp",
+          program: "Заполните программу поездки.",
+        });
+        return send(201, { id });
+      }
+      const route = url.match(
+        /^\/api\/editor\/content\/([a-z0-9-]+)(\/(?:publish|archive))?$/,
+      );
+      if (!route || req.method !== (route[2] ? "POST" : "PUT"))
+        return send(404, { error: "Раздел не найден" });
+      let data;
+      try {
+        data = await readPayload(req);
+      } catch {
+        return send(400, { error: "Некорректный запрос или версия" });
+      }
+      if (!Number.isSafeInteger(data.version))
+        return send(400, { error: "Нужна версия записи" });
+      let changed;
+      if (route[2] === "/archive")
+        changed = await store.archive(route[1], data.version);
+      else if (route[2]) changed = await store.publish(route[1], data.version);
+      else {
+        const { title, description } = data;
+        if (
+          typeof title !== "string" ||
+          !title.trim() ||
+          title.length > 140 ||
+          typeof description !== "string" ||
+          !description.trim() ||
+          description.length > 1600
+        )
+          return send(400, {
+            error: "Проверь заголовок (1–140) и описание (1–1600)",
+          });
+        const current = (await store.drafts()).find(
+          (row) => row.id === route[1],
+        );
+        if (!current) return send(404, { error: "Запись не найдена" });
+        const {
+          photo = current.photo,
+          places = current.places,
+          days = current.days,
+          program = current.program,
+        } = data;
+        if (
+          ![
+            "kaindy.webp",
+            "charyn-river-panorama.webp",
+            "charyn-valley-of-castles.webp",
+            "charyn-group-overlook.webp",
+            "dune.jpg",
+          ].includes(photo)
+        )
+          return send(400, { error: "Выбери фотографию из альбома" });
+        const fields = {
+          title: title.trim(),
+          description: description.trim(),
+          photo,
+        };
+        if (current.id !== "home") {
+          if (
+            !Number.isInteger(days) ||
+            days < 1 ||
+            days > 14 ||
+            typeof places !== "string" ||
+            !places.trim() ||
+            places.length > 180 ||
+            typeof program !== "string" ||
+            !program.trim() ||
+            program.length > 4000
+          )
+            return send(400, {
+              error: "Проверь длительность, места и программу",
+            });
+          const priority =
+            data.priority ?? current.priority ?? current.position * 10;
+          if (!Number.isInteger(priority) || priority < 0 || priority > 9999)
+            return send(400, { error: "Порядок должен быть от 0 до 9999" });
+          Object.assign(fields, {
+            days,
+            places: places.trim(),
+            program: program.trim(),
+            priority,
+          });
+        }
+        changed = await store.save(route[1], data.version, fields);
+      }
+      if (!changed)
+        return send(409, {
+          error: "Версия устарела. Загрузи актуальную запись.",
+        });
+      send(200, { ok: true });
+    } catch (error) {
+      console.error(error.message);
+      send(500, { error: "Ошибка сохранения данных" });
+    }
+  });
+  server.on("close", () => {
+    store.close();
+    sales.close();
+  });
+  server.listen(port, "127.0.0.1");
+  return server;
+}
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href)
+  startApi({
+    repositories: process.env.DATABASE_URL
+      ? await (
+          await import("./postgres.js")
+        ).connectDatabase(process.env.DATABASE_URL)
+      : undefined,
+  });

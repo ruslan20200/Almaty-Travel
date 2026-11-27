@@ -1,0 +1,7 @@
+.git
+**/node_modules
+frontend/dist
+backend/data
+.env*
+.taste-skill
+docs
