@@ -9,19 +9,31 @@ const source =
       : ref && !ref.startsWith(location.origin + "/")
         ? "Другая ссылка"
         : "Прямой";
+
+// Anonymous session metrics enabled by default (no cookies/PII); opt-out via footer checkbox
 export function allowed() {
-  return sessionStorage.getItem("metrics") === "yes";
+  try {
+    return sessionStorage.getItem("metrics") !== "no";
+  } catch {
+    return true;
+  }
 }
+
 export function visit() {
   if (!allowed()) return null;
-  let id = sessionStorage.getItem("visit");
-  if (!id || Date.now() - Number(sessionStorage.getItem("last")) > 1800000) {
-    id = crypto.randomUUID();
-    sessionStorage.setItem("visit", id);
+  try {
+    let id = sessionStorage.getItem("visit");
+    if (!id || Date.now() - Number(sessionStorage.getItem("last")) > 1800000) {
+      id = crypto.randomUUID();
+      sessionStorage.setItem("visit", id);
+    }
+    sessionStorage.setItem("last", Date.now());
+    return id;
+  } catch {
+    return crypto.randomUUID();
   }
-  sessionStorage.setItem("last", Date.now());
-  return id;
 }
+
 export function log(kind, section, tour = "", seconds = 0) {
   const sid = visit();
   if (!sid) return;
@@ -40,6 +52,7 @@ export function log(kind, section, tour = "", seconds = 0) {
     keepalive: true,
   }).catch(() => {});
 }
+
 export function watchSections() {
   log("page_view", "home");
   let lastAction = Date.now(),
@@ -74,7 +87,7 @@ export function watchSections() {
         ?.closest("[data-section]");
     if (el?.dataset.section)
       log("engaged", el.dataset.section, el.dataset.tour, seconds);
-  }, 10000);
+  }, 6000);
   return () => {
     clearInterval(id);
     events.forEach((name) => window.removeEventListener(name, active));

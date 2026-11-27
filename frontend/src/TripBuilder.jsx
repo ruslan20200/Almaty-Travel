@@ -15,7 +15,7 @@ import {
   useCurrency,
   whatsappHref,
 } from "./offer.js";
-import { duration } from "./brand.jsx";
+import { duration, photoSrc } from "./brand.jsx";
 import { log } from "./tracking.js";
 
 const PACE_OPTIONS = [
@@ -322,7 +322,7 @@ export default function TripBuilder({ tours, onOpenDetail, onOpenRequest }) {
           <div className="result-banner">
             <img
               key={matched.photo}
-              src={"/photos/" + matched.photo}
+              src={photoSrc(matched.photo)}
               alt={matched.title}
               onError={(e) => {
                 e.currentTarget.src = "/photos/charyn-valley-of-castles.webp";

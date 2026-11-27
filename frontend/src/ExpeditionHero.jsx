@@ -10,6 +10,7 @@ import {
   CarFront,
 } from "lucide-react";
 import { t } from "./locale.js";
+import { photoSrc } from "./brand.jsx";
 
 const HERO_STORIES = [
   {
@@ -84,7 +85,17 @@ export default function ExpeditionHero({
   onOpenTourId,
 }) {
   const [activeIdx, setActiveIdx] = useState(0);
-  const current = HERO_STORIES[activeIdx] || HERO_STORIES[0];
+  const stories =
+    home?.photo && home.photo !== "charyn-hiking-view.webp"
+      ? [
+          {
+            ...HERO_STORIES[0],
+            photo: photoSrc(home.photo),
+          },
+          ...HERO_STORIES.slice(1),
+        ]
+      : HERO_STORIES;
+  const current = stories[activeIdx] || stories[0];
   const suffix = t("из Алматы", "from Almaty");
 
   function handleSeason(nextSeason) {
@@ -245,7 +256,7 @@ export default function ExpeditionHero({
             role="tablist"
             aria-label={t("Фотоистории гостей", "Guest photo stories")}
           >
-            {HERO_STORIES.map((story, idx) => (
+            {stories.map((story, idx) => (
               <button
                 key={story.id}
                 type="button"

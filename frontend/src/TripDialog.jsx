@@ -17,7 +17,7 @@ import {
   Heart,
   Users,
 } from "lucide-react";
-import { photoLabel, duration } from "./brand.jsx";
+import { photoLabel, photoSrc, duration } from "./brand.jsx";
 import { request } from "./api.js";
 import { visit, log } from "./tracking.js";
 import { recommend } from "./recommend.js";
@@ -362,7 +362,7 @@ function Matcher({ tours, open }) {
           )}
           <div className="match-card-row">
             <img
-              src={"/photos/" + match.photo}
+              src={photoSrc(match.photo)}
               alt={match.title}
               onError={(e) => {
                 e.currentTarget.src = "/photos/kaindy.webp";
@@ -483,7 +483,7 @@ export default function TripDialog({
               <img
                 key={tour.photo}
                 className="detail-image"
-                src={"/photos/" + tour.photo}
+                src={photoSrc(tour.photo)}
                 alt={photoLabel(tour.photo) || tour.title}
                 loading="eager"
                 decoding="async"
@@ -688,7 +688,7 @@ export default function TripDialog({
                 {tours.slice(0, 12).map((t) => (
                   <article key={t.id} className="compare-item">
                     <img
-                      src={"/photos/" + t.photo}
+                      src={photoSrc(t.photo)}
                       alt={t.title}
                       loading="lazy"
                       onError={(e) => {

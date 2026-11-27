@@ -34,6 +34,7 @@ import {
   MobileDock,
   Logo,
   photoLabel,
+  photoSrc,
   duration,
 } from "./brand.jsx";
 import { request } from "./api.js";
@@ -385,7 +386,7 @@ function Site() {
                           aria-label={t.title}
                         >
                           <img
-                            src={"/photos/" + t.photo}
+                            src={photoSrc(t.photo)}
                             alt={photoLabel(t.photo) || t.title}
                             loading="lazy"
                             onError={(e) => {

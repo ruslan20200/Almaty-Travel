@@ -76,7 +76,17 @@ const english = {
   "charyn-group-overlook.webp": "Guests at Charyn Canyon",
 };
 
+export function photoSrc(file) {
+  if (!file) return "/photos/charyn-valley-of-castles.webp";
+  if (file.startsWith("data:image/") || file.startsWith("/") || file.startsWith("http"))
+    return file;
+  return "/photos/" + file;
+}
+
 export function photoLabel(file) {
+  if (file && file.startsWith("data:image/")) {
+    return t("Загруженное фото агентства", "Uploaded agency photo");
+  }
   return t(photos[file] || "", captions[file]?.[1] || english[file] || "");
 }
 

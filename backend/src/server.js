@@ -56,7 +56,7 @@ async function readPayload(req) {
   let bytes = 0;
   for await (const chunk of req) {
     bytes += chunk.length;
-    if (bytes > 49152) throw new Error("Слишком большой запрос");
+    if (bytes > 420000) throw new Error("Слишком большой запрос");
     chunks.push(chunk);
   }
   const body = JSON.parse(Buffer.concat(chunks).toString("utf8"));
@@ -397,7 +397,12 @@ export function startApi({
           days = current.days,
           program = current.program,
         } = data;
+        const isUploadedDataPhoto =
+          typeof photo === "string" &&
+          /^data:image\/(webp|jpeg|png);base64,[A-Za-z0-9+/=]+$/.test(photo) &&
+          photo.length <= 340000;
         if (
+          !isUploadedDataPhoto &&
           ![
             "charyn-shuttle-passenger.webp",
             "charyn-hiking-view.webp",
@@ -418,7 +423,7 @@ export function startApi({
           ].includes(photo) &&
           !cataloguePhotos.has(photo)
         )
-          return send(400, { error: "Выберите фотографию из альбома" });
+          return send(400, { error: "Выберите фотографию из альбома или загрузите свою" });
         const fields = {
           title: title.trim(),
           description: description.trim(),
