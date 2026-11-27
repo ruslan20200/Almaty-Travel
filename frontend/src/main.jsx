@@ -58,23 +58,15 @@ function Agency() {
         data-moment="picture-develops"
       >
         <img
-          src="/photos/charyn-group-overlook.webp"
+          src="/photos/charyn-shuttle-passenger.webp"
+          srcSet="/photos/charyn-shuttle-passenger-small.webp 480w, /photos/charyn-shuttle-passenger.webp 1200w"
+          sizes="(max-width: 680px) 92vw, 44vw"
           loading="lazy"
           alt={tr(
-            "Группа путешественников на смотровой площадке Чарынского каньона",
-            "A group of travellers at a Charyn Canyon viewpoint",
+            "Улыбающийся гость в открытой машине на экскурсии по Чарыну",
+            "A smiling guest riding through Charyn Canyon",
           )}
         />
-        <div className="guest-snapshot">
-          <img
-            src="/photos/guests.webp"
-            alt={tr(
-              "Улыбающиеся гости на Шымбулаке",
-              "Guests smiling at Shymbulak",
-            )}
-            loading="lazy"
-          />
-        </div>
       </div>
       <div>
         <span className="eyeline">Kazakhstan Travel Agency</span>
@@ -168,34 +160,45 @@ function Site() {
             </div>
           </section>
           <section id="routes" data-section="routes" className="routes wrap">
-            <div className="section-top">
-              <div>
-                <h2>{tr("Маршруты из Алматы", "Tours from Almaty")}</h2>
+            <div className="route-index">
+              <div className="section-top">
+                <div>
+                  <h2>{tr("Маршруты из Алматы", "Tours from Almaty")}</h2>
+                </div>
+                <button className="outline" onClick={() => open("compare")}>
+                  <SlidersHorizontal size={16} />{" "}
+                  {tr("Сравнить туры", "Compare tours")}
+                </button>
               </div>
-              <button className="outline" onClick={() => open("compare")}>
-                <SlidersHorizontal size={16} />{" "}
-                {tr("Сравнить туры", "Compare tours")}
-              </button>
-            </div>
-            <div className="filters">
-              <div className="pills">
-                {[
-                  0,
-                  ...new Set(tours.map((t) => t.days).sort((a, b) => a - b)),
-                ].map((n) => (
-                  <button
-                    key={n}
-                    aria-pressed={days === n}
-                    onClick={() => switchDays(() => setDays(n))}
-                  >
-                    {n ? duration(n) : tr("Все маршруты", "All tours")}
-                  </button>
-                ))}
+              <div className="filters">
+                <div className="pills">
+                  {[
+                    0,
+                    ...new Set(tours.map((t) => t.days).sort((a, b) => a - b)),
+                  ].map((n) => (
+                    <button
+                      key={n}
+                      aria-pressed={days === n}
+                      onClick={(event) => {
+                        const section = event.currentTarget.closest("#routes");
+                        if (section.getBoundingClientRect().top < 0) {
+                          section.scrollIntoView({
+                            block: "start",
+                            behavior: "instant",
+                          });
+                        }
+                        switchDays(() => setDays(n));
+                      }}
+                    >
+                      {n ? duration(n) : tr("Все маршруты", "All tours")}
+                    </button>
+                  ))}
+                </div>
+                <button className="link" onClick={() => open("match")}>
+                  <Sparkles size={16} />{" "}
+                  {tr("Подбор по пожеланиям", "Find a tour for me")}
+                </button>
               </div>
-              <button className="link" onClick={() => open("match")}>
-                <Sparkles size={16} />{" "}
-                {tr("Подбор по пожеланиям", "Find a tour for me")}
-              </button>
             </div>
             <div className="cards">
               {tours
