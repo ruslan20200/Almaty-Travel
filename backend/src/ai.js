@@ -40,7 +40,6 @@ export async function askGeminiConcierge({ query, lang, tours, apiKey }) {
             generationConfig: {
               temperature: 0.25,
               responseMimeType: "application/json",
-              thinkingConfig: { thinkingBudget: 0 },
             },
           }),
         },
