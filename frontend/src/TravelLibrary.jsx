@@ -1,120 +1,177 @@
 import React, { useState } from "react";
+import { Camera, BookOpen, ArrowUpRight } from "lucide-react";
 import albums from "./albums.json";
 import { t } from "./locale.js";
 
 const guides = [
   [
     "kolsai-kaindy-one-or-two-days",
-    "Озёра за день или с ночёвкой?",
+    "Озёра за 1 день или за 2 дня с ночёвкой?",
     "One day or overnight at the lakes?",
-    "Экспресс занимает день с раннего утра до позднего вечера. Если важнее время у воды, выбирайте программу с ночёвкой в Саты.",
-    "The express leaves early and returns late. Choose an overnight stay in Saty if you want more time by the water.",
+    "Экспресс идёт с 06:00 до 23:00. Если хотите выехать в 08:00, встретить закат и спокойно погулять у воды — берите 2 дня с ночёвкой в Саты.",
+    "The express runs 06:00–23:00. For an 08:00 departure, sunset views, and unhurried lakeside walks, pick the 2-day stay in Saty.",
   ],
   [
     "charyn-walking-and-day-trip",
-    "Сколько идти пешком в Чарыне?",
+    "Сколько идти пешком в Чарынском каньоне?",
     "How much walking is there in Charyn?",
-    "В двухдневной программе с озёрами указан спуск на 2,5 км. В отдельной поездке в каньон темп и остановки можно согласовать с гидом.",
-    "The two-day lake itinerary includes a 2.5 km descent. On the canyon day trip discuss the pace and stops with your guide.",
+    "Прогулка по Долине замков до реки — около 2,5 км в одну сторону по пологой тропе. Обратно к смотровой площадке ходят эко-шаттлы.",
+    "Walking down the Valley of Castles to the river is ~2.5 km on a gentle path, with park eco-shuttles available back up.",
   ],
   [
     "yurt-stay-kolsai",
-    "Что уточнить перед ночёвкой в юрте?",
-    "What should I check before a yurt stay?",
-    "Уточните расположение лагеря, удобства внутри, питание и трансфер. В заявке укажите даты и число гостей.",
-    "Confirm the camp location, private facilities, meals and transfers. Include dates and party size in your request.",
+    "Как устроена ночёвка в юрте или гостевом доме?",
+    "What is a yurt or guest house stay like?",
+    "В селе Саты доступны тёплые семейные гостевые дома с душем и домашней кухней, а летом и в межсезонье — уютные традиционные юрты.",
+    "Saty village offers warm family guest houses with showers and home cooking, plus authentic traditional yurts in warmer months.",
   ],
   [
     "booking-private-tour-from-almaty",
-    "Как согласовать поездку?",
-    "How do I confirm my trip?",
-    "Выберите программу и оставьте дату, число гостей и телефон. Менеджер согласует стоимость и условия. Для обсуждения маршрута также доступен WhatsApp.",
-    "Choose an itinerary and leave your date, group size and phone number. The manager confirms the price and terms. You can also discuss the route on WhatsApp.",
+    "Как проходит бронирование и оплата?",
+    "How do booking and confirmation work?",
+    "Оставьте заявку на сайте или нажмите «Спросить в WhatsApp». Менеджер проверит свободный внедорожник на вашу дату и пришлёт точный расчёт.",
+    "Submit a quick inquiry or tap WhatsApp. The manager confirms 4×4 availability for your date and sends your exact group quote.",
   ],
 ];
-function Album({ album }) {
-  const [shown, setShown] = useState(12);
-  const title = t(album.title, album.en);
-  return (
-    <>
-      <p>
-        {title} · {album.photos.length}
-      </p>
-      <div className="archive-grid">
-        {album.photos.slice(0, shown).map((key, i) => (
-          <a
-            href={"/albums/" + key + ".webp"}
-            key={key}
-            target="_blank"
-            rel="noreferrer"
-          >
-            <img
-              loading="lazy"
-              src={"/albums/" + key + ".webp"}
-              alt={title + " · " + (i + 1)}
-            />
-          </a>
-        ))}
-      </div>
-      {shown < album.photos.length && (
-        <button className="outline" onClick={() => setShown(shown + 12)}>
-          {t("Ещё фотографии", "More photos")}
-        </button>
-      )}
-      <a className="link" target="_blank" rel="noreferrer" href={album.source}>
-        {t("Оригинал альбома ↗", "Original album ↗")}
-      </a>
-    </>
-  );
-}
+
 export default function TravelLibrary() {
-  const [id, setId] = useState(albums[0]?.id),
-    [browse, setBrowse] = useState(false);
-  const album = albums.find((a) => a.id === id);
+  const [selectedId, setSelectedId] = useState(albums[2]?.id || albums[0]?.id);
+  const [shown, setShown] = useState(8);
+  const currentAlbum = albums.find((a) => a.id === selectedId) || albums[0];
+  const currentTitle = t(currentAlbum.title, currentAlbum.en);
+
   return (
-    <section className="kind-directory" id="travel-guide">
-      <h2>{t("Путеводитель", "Travel guide")}</h2>
-      {guides.map(([slug, ru, en, desc, english]) => (
-        <details key={slug}>
-          <summary>{t(ru, en)}</summary>
-          <p>{t(desc, english)}</p>
+    <section className="library-section" id="travel-guide">
+      <div className="library-header">
+        <div>
+          <span className="eyeline">
+            <Camera size={14} />{" "}
+            {t("Архив реальных поездок", "Real Trip Photo Archive")}
+          </span>
+          <h2>
+            {t(
+              "22 фотоальбома и 402 настоящих кадра из экспедиций",
+              "22 photo albums & 402 real expedition shots",
+            )}
+          </h2>
+        </div>
+        <p>
+          {t(
+            "Все снимки сделаны гидами и путешественниками агентства — именно так выглядят локации вживую.",
+            "Every photograph was taken on real agency trips — see the places exactly as they look.",
+          )}
+        </p>
+      </div>
+
+      <div
+        className="album-strip"
+        role="tablist"
+        aria-label={t("Фотоальбомы", "Photo albums")}
+      >
+        {albums.map((a) => {
+          const active = a.id === currentAlbum.id;
+          return (
+            <button
+              key={a.id}
+              type="button"
+              role="tab"
+              aria-selected={active}
+              className={"album-chip" + (active ? " is-active" : "")}
+              onClick={() => {
+                setSelectedId(a.id);
+                setShown(8);
+              }}
+            >
+              <img
+                src={"/albums/" + a.photos[0] + ".webp"}
+                alt=""
+                loading="lazy"
+              />
+              <span>{t(a.title, a.en)}</span>
+              <small>{a.photos.length}</small>
+            </button>
+          );
+        })}
+      </div>
+
+      <div className="album-showcase">
+        <div className="album-meta-bar">
+          <strong>
+            {currentTitle} · {currentAlbum.photos.length}{" "}
+            {t("фото", "photos")}
+          </strong>
           <a
             className="link"
             target="_blank"
             rel="noreferrer"
-            href={
-              "https://www.almaty-travel.kz/" +
-              t("ru", "en") +
-              "/guide/" +
-              slug +
-              "/"
-            }
+            href={currentAlbum.source}
           >
-            {t("Подробнее у агентства ↗", "Agency guide ↗")}
+            {t("Оригинал альбома ↗", "Original album ↗")}
           </a>
-        </details>
-      ))}
-      <details onToggle={(e) => setBrowse(e.currentTarget.open)}>
-        <summary>
-          {t("Фотоальбомы мест и поездок", "Places and trip photo albums")} ·{" "}
-          {albums.length}
-        </summary>
-        {browse && (
-          <>
-            <label className="catalogue-field">
-              {t("Выберите альбом", "Choose an album")}
-              <select value={id} onChange={(e) => setId(e.target.value)}>
-                {albums.map((a) => (
-                  <option value={a.id} key={a.id}>
-                    {t(a.title, a.en)}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <Album key={id} album={album} />
-          </>
+        </div>
+        <div className="archive-grid">
+          {currentAlbum.photos.slice(0, shown).map((key, i) => (
+            <a
+              className="archive-thumb"
+              href={"/albums/" + key + ".webp"}
+              key={key}
+              target="_blank"
+              rel="noreferrer"
+            >
+              <img
+                loading="lazy"
+                src={"/albums/" + key + ".webp"}
+                alt={currentTitle + " · " + (i + 1)}
+              />
+            </a>
+          ))}
+        </div>
+        {shown < currentAlbum.photos.length && (
+          <button
+            type="button"
+            className="outline"
+            onClick={() => setShown(shown + 12)}
+          >
+            {t("Показать ещё кадры", "Load more photos")} (
+            {currentAlbum.photos.length - shown})
+          </button>
         )}
-      </details>
+      </div>
+
+      <div className="guide-cards-wrap">
+        <div className="guide-heading">
+          <BookOpen size={18} />
+          <h3>
+            {t(
+              "Полезные шпаргалки перед поездкой",
+              "Helpful tips before you go",
+            )}
+          </h3>
+        </div>
+        <div className="guide-cards">
+          {guides.map(([slug, ru, en, desc, english]) => (
+            <article className="guide-card" key={slug}>
+              <h4>{t(ru, en)}</h4>
+              <p>{t(desc, english)}</p>
+              <a
+                className="link"
+                target="_blank"
+                rel="noreferrer"
+                href={
+                  "https://www.almaty-travel.kz/" +
+                  t("ru", "en") +
+                  "/guide/" +
+                  slug +
+                  "/"
+                }
+              >
+                {t("Статья на сайте агентства", "Full guide")}{" "}
+                <ArrowUpRight size={14} />
+              </a>
+            </article>
+          ))}
+        </div>
+      </div>
     </section>
   );
 }

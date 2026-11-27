@@ -1,8 +1,21 @@
 <!doctype html>
 <html lang="ru" data-type="service">
-  <head><script>document.documentElement.classList.add("m-enter");setTimeout(()=>document.documentElement.classList.add("m-enter-done"),700)</script>
+  <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <script>
+      try {
+        var s = localStorage.getItem("color-scheme");
+        if (s === "light" || s === "dark") {
+          document.querySelector('meta[name="color-scheme"]').content = s;
+        }
+      } catch (e) {}
+      document.documentElement.classList.add("m-enter");
+      setTimeout(function () {
+        document.documentElement.classList.add("m-enter-done");
+      }, 700);
+    </script>
     <meta
       name="description"
       content="Частные туры из Алматы с гидом-водителем. Сравните маршруты на Каинды, Кольсай, в Чарын и Алтын-Эмель и запросите стоимость для своей группы."

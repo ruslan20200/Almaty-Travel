@@ -78,7 +78,10 @@ export function startApi({
         const text = lang === "en" ? {...tour,...tour?.en} : tour;
         const listing = listingInfo[id];
         const price = text?.rate || (listing?.amount ? listing.amount+" USD" : lang === "en" ? "on request" : "по запросу");
-        res.writeHead(302, {Location:whatsappLink(settings,{tour:text?.title || (lang==="en"?"a trip from Almaty":"поездка из Алматы"),places:text?.places || "Almaty",price},lang),"Cache-Control":"no-store"});
+        const note = String(params.get("note") || "").trim().slice(0, 400);
+        let locationHref = whatsappLink(settings,{tour:text?.title || (lang==="en"?"a trip from Almaty":"поездка из Алматы"),places:text?.places || "Almaty",price},lang);
+        if (note) locationHref += encodeURIComponent("\n" + note);
+        res.writeHead(302, {Location:locationHref,"Cache-Control":"no-store"});
         return res.end();
       }
       if (url === "/api/content" && req.method === "GET")
@@ -196,6 +199,13 @@ export function startApi({
             "charyn-river-panorama.webp",
             "charyn-valley-of-castles.webp",
             "charyn-group-overlook.webp",
+            "joy-friends.jpg",
+            "joy-snowboarder.jpg",
+            "joy-snow-laugh.jpg",
+            "joy-pilot.webp",
+            "joy-horse-girl.webp",
+            "charyn-eagle-handler.webp",
+            "charyn-travellers.webp",
             "dune.jpg",
           ].includes(photo) && !cataloguePhotos.has(photo)
         )
