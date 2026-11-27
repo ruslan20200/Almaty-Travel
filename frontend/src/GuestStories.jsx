@@ -1,5 +1,5 @@
 import React from "react";
-import { ArrowUpRight, ArrowRight, HeartHandshake, Star } from "lucide-react";
+import { ArrowUpRight, ArrowRight, Star } from "lucide-react";
 import { t } from "./locale.js";
 
 const STORIES = [
@@ -8,12 +8,12 @@ const STORIES = [
     pos: "50% 18%",
     tagRu: "Шымбулак · Зима",
     tagEn: "Shymbulak · Winter",
-    titleRu: "Первый спуск с видом на четырехтысячники",
-    titleEn: "First run overlooking 4,000m peaks",
+    titleRu: "Утренний выезд к снежным склонам Алатау",
+    titleEn: "Morning run above the clouds at Shymbulak",
     textRu:
-      "Утром забрали у отеля, подобрали снаряжение и уже к полудню поднялись выше облаков.",
+      "Встретили у отеля, помогли с подбором снаряжения и провели день на верхних трассах.",
     textEn:
-      "Picked up at the hotel in the morning, fitted gear, and rode above the clouds by noon.",
+      "Picked up at the hotel, fitted equipment, and spent the day on high alpine runs.",
     tourId: "shymbulak",
   },
   {
@@ -21,39 +21,39 @@ const STORIES = [
     pos: "50% 22%",
     tagRu: "Чарын · Индивидуально",
     tagEn: "Charyn · Private 4×4",
-    titleRu: "Хайкинг в своём темпе для гостей из Германии",
-    titleEn: "Custom hiking pace for guests from Germany",
+    titleRu: "Пеший маршрут для гостей из Германии",
+    titleEn: "Custom hiking day for guests from Germany",
     textRu:
-      "В ноябре гости попросили больше пеших троп — гид перестроил тайминг под прогулку по каньону.",
+      "В ноябре путешественники попросили больше времени на тропах — программу выстроили вокруг хайкинга.",
     textEn:
-      "When guests from Germany asked for more trail time in November, the guide reshaped the day around hiking.",
+      "When guests from Germany asked for longer trail walks in November, the guide tailored the whole day.",
     tourId: "charyn",
     ig: "https://www.instagram.com/kazakhstan_travel/p/DfRVpZBDHS9/",
   },
   {
     photo: "/photos/joy-friends.jpg",
     pos: "50% 20%",
-    tagRu: "Компания друзей",
-    tagEn: "Friends getaway",
-    titleRu: "Весь внедорожник — только для своих",
-    titleEn: "The entire 4×4 just for your crew",
+    tagRu: "Поездка с друзьями",
+    tagEn: "Friends trip",
+    titleRu: "Своя машина, свой плейлист и темп",
+    titleEn: "Your own vehicle, playlist, and schedule",
     textRu:
-      "Музыка в дороге, остановки на горячий чай и живые фотографии без спешки за группой.",
+      "Остановки на смотровых площадках без привязки к расписанию больших экскурсионных групп.",
     textEn:
-      "Your music on the road, tea stops whenever you like, and candid photos with zero rush.",
+      "Stop at any viewpoint for tea and photos without waiting on large group buses.",
     tourId: "overnight",
   },
   {
     photo: "/photos/charyn-eagle-handler.webp",
     pos: "50% 25%",
-    tagRu: "Традиции кочевников",
-    tagEn: "Nomadic heritage",
-    titleRu: "Встреча с беркутчи и ночёвка в юрте",
-    titleEn: "Meeting an eagle hunter & yurt stay",
+    tagRu: "Культура и быт",
+    tagEn: "Local culture",
+    titleRu: "Знакомство с беркутчи и вечер в Саты",
+    titleEn: "Meeting an eagle hunter & night in Saty",
     textRu:
-      "Живое знакомство с культурой Казахстана, домашняя кухня в Саты и звёздное небо у гор.",
+      "Живые встречи с людьми региона, домашний ужин и ночёвка у подножия Кунгей-Алатау.",
     textEn:
-      "Authentic encounters with Kazakh culture, home-cooked meals in Saty, and starry mountain nights.",
+      "Authentic local hospitality, home-cooked dinner, and quiet mountain nights in Saty.",
     tourId: "expedition",
   },
 ];
@@ -65,16 +65,15 @@ export default function GuestStories({ onOpenTourId }) {
       data-section="agency"
       className="stories-section wrap"
     >
-      <div className="stories-header">
+      <div className="stories-header" data-reveal>
         <div>
           <span className="eyeline">
-            <HeartHandshake size={14} />{" "}
-            {t("Живые люди · Живые эмоции", "Real People · Real Joy")}
+            03 · {t("ГОСТИ И ЖИВЫЕ ИСТОРИИ", "GUESTS & REAL STORIES")}
           </span>
           <h2>
             {t(
-              "Главное в наших турах — счастливые глаза гостей",
-              "What matters most — happy faces on every journey",
+              "Люди и эмоции из настоящих поездок агентства",
+              "Real faces and moments from our journeys",
             )}
           </h2>
         </div>
@@ -85,7 +84,7 @@ export default function GuestStories({ onOpenTourId }) {
             target="_blank"
             rel="noreferrer"
           >
-            <Star size={15} fill="currentColor" className="star-gold" />{" "}
+            <Star size={14} fill="currentColor" className="star-gold" />{" "}
             {t("Отзывы на Google Картах ↗", "Google Maps Reviews ↗")}
           </a>
           <a
@@ -101,7 +100,12 @@ export default function GuestStories({ onOpenTourId }) {
 
       <div className="stories-grid">
         {STORIES.map((s, i) => (
-          <article className="story-card" key={i}>
+          <article
+            className="story-card"
+            key={i}
+            data-reveal
+            style={{ "--delay": `${i * 70}ms` }}
+          >
             <div className="story-photo">
               <img
                 src={s.photo}
@@ -120,8 +124,8 @@ export default function GuestStories({ onOpenTourId }) {
                   className="link"
                   onClick={() => onOpenTourId(s.tourId)}
                 >
-                  {t("Смотреть маршрут", "See this route")}{" "}
-                  <ArrowRight size={15} />
+                  {t("Смотреть маршрут", "Open itinerary")}{" "}
+                  <ArrowRight size={14} />
                 </button>
                 {s.ig && (
                   <a
@@ -130,7 +134,7 @@ export default function GuestStories({ onOpenTourId }) {
                     target="_blank"
                     rel="noreferrer"
                   >
-                    {t("Пост ↗", "Post ↗")}
+                    {t("Оригинал ↗", "Post ↗")}
                   </a>
                 )}
               </div>
@@ -139,25 +143,25 @@ export default function GuestStories({ onOpenTourId }) {
         ))}
       </div>
 
-      <div id="agency" className="agency-banner">
+      <div id="agency" className="agency-banner" data-reveal>
         <div className="agency-banner-copy">
-          <span className="eyeline">Kazakhstan Travel Agency · Almaty</span>
+          <span className="eyeline">KAZAKHSTAN TRAVEL AGENCY · ALMATY</span>
           <h3>
             {t(
-              "15 лет показываем Алматы и область так, как показывали бы близким друзьям",
-              "15 years of showing Almaty the way we show it to close friends",
+              "С 2011 года проводим частные экспедиции по Алматы и Алматинской области",
+              "Organising private 4×4 expeditions from Almaty since 2011",
             )}
           </h3>
           <p>
             {t(
-              "С 2011 года мы возим индивидуальные группы на подготовленных внедорожниках 4×4. Никаких случайных попутчиков: водитель-гид забирает вас у дверей отеля, помогает с лучшими ракурсами для фото и подстраивает остановки под погоду и ваше настроение.",
-              "Since 2011 we have run private journeys in prepared 4×4 vehicles. No strangers on board: your guide-driver meets you at your hotel door, knows the best photo angles, and adapts every stop to the weather and your mood.",
+              "Мы не собираем случайные сборные автобусы. Водитель-гид встречает вашу группу у отеля на подготовленном внедорожнике, подсказывает лучшие точки для съёмки и гибко выстраивает день под погоду и ваши силы.",
+              "We never crowd strangers onto buses. Your guide-driver meets your party at your hotel in a prepared 4×4, shares the best vantage points, and adapts each stop to weather and energy.",
             )}
           </p>
           <div className="agency-actions">
             <a className="button" href="#routes">
-              {t("Перейти к каталогу (34 тура)", "Browse all 34 tours")}{" "}
-              <ArrowRight size={16} />
+              {t("Выбрать программу", "Choose an itinerary")}{" "}
+              <ArrowRight size={15} />
             </a>
             <a
               className="link"
@@ -165,22 +169,20 @@ export default function GuestStories({ onOpenTourId }) {
               target="_blank"
               rel="noreferrer"
             >
-              {t("История поездки в Instagram", "Read guest story on Instagram")}{" "}
-              <ArrowUpRight size={15} />
+              {t("Дневник поездок в Instagram", "Trip journal on Instagram")}{" "}
+              <ArrowUpRight size={14} />
             </a>
           </div>
         </div>
         <div className="agency-portraits">
           <img
-            className="portrait-tall"
             src="/photos/joy-snow-laugh.jpg"
-            alt={t("Радость гостей в горах Алматы", "Happy guest in Almaty mountains")}
+            alt={t("Зимний отдых в горах Алматы", "Winter joy in Almaty")}
             loading="lazy"
           />
           <img
-            className="portrait-wide"
             src="/photos/joy-horse-girl.webp"
-            alt={t("Конная прогулка с гидом", "Horse riding tour")}
+            alt={t("Конные маршруты с гидом", "Guided horse riding")}
             loading="lazy"
           />
         </div>

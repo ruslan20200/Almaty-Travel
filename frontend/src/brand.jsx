@@ -11,7 +11,7 @@ import {
   Moon,
   Compass,
   SlidersHorizontal,
-  Sparkles,
+  MapPin,
   Heart,
   MessageCircle,
 } from "lucide-react";
@@ -45,9 +45,15 @@ const captions = {
   ],
   "joy-friends.jpg": ["Друзья на Шымбулаке", "Friends at Shymbulak"],
   "joy-snowboarder.jpg": ["Улыбка на горном склоне", "Smiling on the slope"],
-  "joy-snow-laugh.jpg": ["Зимняя радость в горах", "Winter joy in the mountains"],
+  "joy-snow-laugh.jpg": [
+    "Зимняя радость в горах",
+    "Winter joy in the mountains",
+  ],
   "joy-pilot.webp": ["В кабине вертолёта", "In the helicopter cockpit"],
-  "joy-horse-girl.webp": ["Конный тур в предгорьях", "Horse riding in the foothills"],
+  "joy-horse-girl.webp": [
+    "Конный тур в предгорьях",
+    "Horse riding in the foothills",
+  ],
   "charyn-eagle-handler.webp": [
     "Беркутчи в Чарынском каньоне",
     "Golden eagle hunter in Charyn",
@@ -90,7 +96,7 @@ export function Logo() {
       aria-label={t("Almaty Travel — главная", "Almaty Travel — home")}
     >
       <span className="brand-mark">
-        <img src="/photos/mark.png" alt="" width="40" height="40" />
+        <img src="/photos/mark.png" alt="" width="38" height="38" />
       </span>
       <span className="brand-text">
         <span className="brand-word">
@@ -108,7 +114,6 @@ export function Header({ savedCount = 0, onOpenSaved, onOpenMatch }) {
   const curr = useCurrency();
   const headerRef = useRef(null);
 
-  // Fallback for browsers without scroll-driven animation support
   useEffect(() => {
     if (
       typeof CSS !== "undefined" &&
@@ -118,7 +123,8 @@ export function Header({ savedCount = 0, onOpenSaved, onOpenMatch }) {
     }
     const onScroll = () => {
       if (!headerRef.current) return;
-      headerRef.current.dataset.scrolled = window.scrollY > 24 ? "true" : "false";
+      headerRef.current.dataset.scrolled =
+        window.scrollY > 24 ? "true" : "false";
     };
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
@@ -131,9 +137,9 @@ export function Header({ savedCount = 0, onOpenSaved, onOpenMatch }) {
         <Logo />
         <nav aria-label={t("Основная навигация", "Main navigation")}>
           <a href="#routes">{t("Маршруты", "Tours")}</a>
-          <a href="#trip-builder">{t("Конструктор", "Trip Builder")}</a>
-          <a href="#guest-stories">{t("Гости", "Happy Guests")}</a>
-          <a href="#travel-guide">{t("Альбомы", "Photo Guide")}</a>
+          <a href="#trip-builder">{t("Планировщик", "Planner")}</a>
+          <a href="#guest-stories">{t("Истории гостей", "Stories")}</a>
+          <a href="#travel-guide">{t("Фотоархив", "Archive")}</a>
           <a href="#contacts">{t("Контакты", "Contact")}</a>
         </nav>
         <div className="top-actions">
@@ -142,7 +148,7 @@ export function Header({ savedCount = 0, onOpenSaved, onOpenMatch }) {
             className="icon-pill currency-pill"
             onClick={toggleCurrency}
             aria-label={t("Переключить валюту", "Switch currency")}
-            title={t("Валюта ориентира: ₸ / $", "Guide currency: KZT / USD")}
+            title={t("Валюта расчёта: ₸ / $", "Currency: KZT / USD")}
           >
             <span>{curr === "KZT" ? "₸" : "$"}</span>
             <span className="currency-code">{curr}</span>
@@ -153,7 +159,7 @@ export function Header({ savedCount = 0, onOpenSaved, onOpenMatch }) {
             onClick={changeLanguage}
             aria-label={t("Switch to English", "Переключить на русский")}
           >
-            <Globe2 size={15} /> {language === "ru" ? "EN" : "RU"}
+            <Globe2 size={14} /> {language === "ru" ? "EN" : "RU"}
           </button>
           <button
             type="button"
@@ -166,13 +172,13 @@ export function Header({ savedCount = 0, onOpenSaved, onOpenMatch }) {
             }
             title={
               isSystem
-                ? t("Тема как на устройстве (нажмите для смены)", "Following device theme (click to switch)")
-                : t("Ручная тема (повторное нажатие вернёт авто)", "Manual theme")
+                ? t("Тема устройства (нажмите для смены)", "Device theme")
+                : t("Ручной режим темы", "Manual theme")
             }
           >
-            {isDark ? <Sun size={16} /> : <Moon size={16} />}
+            {isDark ? <Sun size={15} /> : <Moon size={15} />}
             <span className="theme-label">
-              {isDark ? t("Светлая", "Light") : t("Тёмная", "Dark")}
+              {isDark ? t("День", "Light") : t("Ночь", "Dark")}
             </span>
           </button>
           {savedCount > 0 && (
@@ -182,16 +188,16 @@ export function Header({ savedCount = 0, onOpenSaved, onOpenMatch }) {
               onClick={onOpenSaved}
               aria-label={t("Избранные маршруты", "Saved tours")}
             >
-              <Heart size={15} fill="currentColor" />
+              <Heart size={14} fill="currentColor" />
               <span>{savedCount}</span>
             </button>
           )}
           <a className="button nav-cta" href="#routes">
-            {t("Выбрать тур", "Find a tour")} <ArrowUpRight size={16} />
+            {t("Маршруты", "Explore")} <ArrowUpRight size={15} />
           </a>
           <details className="mobile-menu">
             <summary aria-label={t("Меню", "Menu")}>
-              <Menu size={20} />
+              <Menu size={19} />
             </summary>
             <div
               className="mobile-popover"
@@ -203,12 +209,11 @@ export function Header({ savedCount = 0, onOpenSaved, onOpenMatch }) {
             >
               <a href="#routes">{t("Все 34 маршрута", "All 34 tours")}</a>
               <a href="#trip-builder">
-                {t("Конструктор поездки", "30-sec Trip Builder")}
+                {t("Планировщик маршрута", "Route planner")}
               </a>
               <a href="#guest-stories">
-                {t("Живые истории гостей", "Guest stories")}
+                {t("Истории гостей", "Guest stories")}
               </a>
-              <a href="#agency">{t("Об агентстве", "About agency")}</a>
               <a href="#travel-guide">
                 {t("22 фотоальбома", "22 photo albums")}
               </a>
@@ -218,12 +223,13 @@ export function Header({ savedCount = 0, onOpenSaved, onOpenMatch }) {
                 className="link"
                 onClick={toggleCurrency}
               >
-                {t("Валюта:", "Currency:")} {curr === "KZT" ? "₸ KZT → $ USD" : "$ USD → ₸ KZT"}
+                {t("Валюта:", "Currency:")}{" "}
+                {curr === "KZT" ? "₸ KZT → $ USD" : "$ USD → ₸ KZT"}
               </button>
               {onOpenMatch && (
                 <button type="button" className="link" onClick={onOpenMatch}>
-                  <Sparkles size={15} />{" "}
-                  {t("AI-подбор по тексту", "AI wish matcher")}
+                  <MapPin size={14} />{" "}
+                  {t("Подбор по пожеланиям", "Custom route finder")}
                 </button>
               )}
             </div>
@@ -241,19 +247,19 @@ export function MobileDock({ savedCount, onOpenSaved, onOpenMatch }) {
       aria-label={t("Быстрые действия", "Quick actions")}
     >
       <a href="#routes" className="dock-item">
-        <Compass size={19} />
+        <Compass size={18} />
         <span>{t("Туры", "Tours")}</span>
       </a>
       <a href="#trip-builder" className="dock-item">
-        <SlidersHorizontal size={19} />
-        <span>{t("План", "Builder")}</span>
+        <SlidersHorizontal size={18} />
+        <span>{t("План", "Plan")}</span>
       </a>
       <button type="button" className="dock-item" onClick={onOpenMatch}>
-        <Sparkles size={19} />
-        <span>{t("Подбор", "AI Pick")}</span>
+        <MapPin size={18} />
+        <span>{t("Подбор", "Match")}</span>
       </button>
       <button type="button" className="dock-item" onClick={onOpenSaved}>
-        <Heart size={19} fill={savedCount ? "currentColor" : "none"} />
+        <Heart size={18} fill={savedCount ? "currentColor" : "none"} />
         <span>
           {t("Избранное", "Saved")}
           {savedCount ? ` (${savedCount})` : ""}
@@ -265,7 +271,7 @@ export function MobileDock({ savedCount, onOpenSaved, onOpenMatch }) {
         rel="noreferrer"
         className="dock-item dock-wa"
       >
-        <MessageCircle size={19} />
+        <MessageCircle size={18} />
         <span>WhatsApp</span>
       </a>
     </nav>

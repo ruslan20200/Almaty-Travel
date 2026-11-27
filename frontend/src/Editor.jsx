@@ -1,5 +1,6 @@
 import WhatsAppSettings from "./WhatsAppSettings.jsx";
 import React, { useEffect, useState } from "react";
+import { Eye, EyeOff, Lock, LogOut, ExternalLink } from "lucide-react";
 import { request } from "./api.js";
 import { Logo, photos } from "./brand.jsx";
 
@@ -85,7 +86,10 @@ function Entry({ entry, token, reload }) {
                 <input maxLength={180} {...field("places")} />
               </label>
             </div>
-            <label>Цена и единица расчёта (пусто — использовать источник)<input maxLength={240} {...field("rate")} /></label>
+            <label>
+              Цена и единица расчёта (пусто — использовать источник)
+              <input maxLength={240} {...field("rate")} />
+            </label>
             <label>
               Порядок в каталоге (меньше — раньше)
               <input type="number" min="0" max="9999" {...field("priority")} />
@@ -96,14 +100,33 @@ function Entry({ entry, token, reload }) {
             </label>
           </>
         )}
-        <details className="translations"><summary>Английский перевод</summary>
+        <details className="translations">
+          <summary>Английский перевод</summary>
           {[
-            ["title","Название на английском",140],
-            ["description","Описание на английском",1600],
-            ...(entry.id === "home" ? [] : [["rate","Цена на английском",240],["places","Места на английском",180],["program","Программа на английском",4000]]),
-          ].map(([key,label,max]) => <label key={key}>{label}
-            <textarea maxLength={max} value={form.en?.[key] ?? ""} onChange={e => setForm({...form, en: {...form.en, [key]: e.target.value}})} />
-          </label>)}
+            ["title", "Название на английском", 140],
+            ["description", "Описание на английском", 1600],
+            ...(entry.id === "home"
+              ? []
+              : [
+                  ["rate", "Цена на английском", 240],
+                  ["places", "Места на английском", 180],
+                  ["program", "Программа на английском", 4000],
+                ]),
+          ].map(([key, label, max]) => (
+            <label key={key}>
+              {label}
+              <textarea
+                maxLength={max}
+                value={form.en?.[key] ?? ""}
+                onChange={(e) =>
+                  setForm({
+                    ...form,
+                    en: { ...form.en, [key]: e.target.value },
+                  })
+                }
+              />
+            </label>
+          ))}
         </details>
         <button
           className="button"
@@ -133,6 +156,7 @@ function Entry({ entry, token, reload }) {
     </details>
   );
 }
+
 const labels = {
   prepared: "Сообщение подготовлено",
   received: "Диалог получен",
@@ -149,14 +173,15 @@ const areas = {
   agency: "Агентство",
   compare: "Сравнение",
 };
+
 function Sales({ token, items }) {
-  const [period,setPeriod]=useState(0);
+  const [period, setPeriod] = useState(0);
   const [data, setData] = useState(null),
     [error, setError] = useState(""),
     [busy, setBusy] = useState(false);
   async function refresh() {
     try {
-      setData(await request("editor/sales?days="+period, { key: token }));
+      setData(await request("editor/sales?days=" + period, { key: token }));
       setError("");
     } catch (e) {
       setError(e.message);
@@ -183,9 +208,23 @@ function Sales({ token, items }) {
   const tours = items.filter((t) => t.id !== "home");
   return (
     <section>
-      <label>Период отчёта<select value={period} onChange={e=>setPeriod(Number(e.target.value))}><option value={0}>Всё время</option><option value={7}>7 дней</option><option value={30}>30 дней</option><option value={90}>90 дней</option></select></label><button className="outline" onClick={refresh}>
-        Обновить данные
-      </button>
+      <div className="sales-toolbar">
+        <label>
+          Период отчёта
+          <select
+            value={period}
+            onChange={(e) => setPeriod(Number(e.target.value))}
+          >
+            <option value={0}>Всё время</option>
+            <option value={7}>7 дней</option>
+            <option value={30}>30 дней</option>
+            <option value={90}>90 дней</option>
+          </select>
+        </label>
+        <button className="outline" onClick={refresh}>
+          Обновить данные
+        </button>
+      </div>
       {error && <p role="alert">{error}</p>}
       {data && (
         <>
@@ -209,7 +248,9 @@ function Sales({ token, items }) {
                 <tr>
                   <th>Маршрут</th>
                   <th>Визиты с просмотром</th>
-                  <th>Переходы в WhatsApp, визиты</th><th>Обращения</th><th>Брони</th>
+                  <th>Переходы в WhatsApp</th>
+                  <th>Обращения</th>
+                  <th>Брони</th>
                 </tr>
               </thead>
               <tbody>
@@ -219,7 +260,14 @@ function Sales({ token, items }) {
                     <tr key={t.id}>
                       <td>{t.title}</td>
                       <td>{row?.views || 0}</td>
-                      <td>{row?.clicks || 0}</td><td>{data.outcomes.find(r=>r.tour===t.id)?.confirmed||0}</td><td>{data.outcomes.find(r=>r.tour===t.id)?.booked||0}</td>
+                      <td>{row?.clicks || 0}</td>
+                      <td>
+                        {data.outcomes.find((r) => r.tour === t.id)?.confirmed ||
+                          0}
+                      </td>
+                      <td>
+                        {data.outcomes.find((r) => r.tour === t.id)?.booked || 0}
+                      </td>
                     </tr>
                   );
                 })}
@@ -252,25 +300,24 @@ function Sales({ token, items }) {
               )}
             </div>
           </div>
-          <h2>Последний раздел визита</h2>
-          {data.exits.length ? (
-            data.exits.map((r) => (
-              <p key={r.section}>
-                {areas[r.section]} · {r.n}
-              </p>
-            ))
-          ) : (
-            <p>Появится после 30 минут бездействия.</p>
-          )}
           <h2>Запросы стоимости</h2>
-          <p>
+          <p className="muted">
             Откройте контакты гостя и обновите статус после разговора.
           </p>
           {data.leads.length ? (
             data.leads.map((l) => (
               <div className="panel" key={l.code}>
                 <strong>{l.code}</strong>
-                {l.contact && <details><summary>Контакты и пожелания</summary><p>{l.contact.name} · {l.contact.phone}</p><p>{l.contact.email}</p><p>{l.contact.note}</p></details>}
+                {l.contact && (
+                  <details>
+                    <summary>Контакты и пожелания</summary>
+                    <p>
+                      {l.contact.name} · {l.contact.phone}
+                    </p>
+                    {l.contact.email && <p>{l.contact.email}</p>}
+                    {l.contact.note && <p>{l.contact.note}</p>}
+                  </details>
+                )}
                 <p>
                   {tours.find((t) => t.id === l.tour)?.title} · {l.date} ·
                   гостей: {l.guests}
@@ -299,111 +346,220 @@ function Sales({ token, items }) {
     </section>
   );
 }
+
+function readStoredSession() {
+  try {
+    return sessionStorage.getItem("almaty-editor-token") || "";
+  } catch {
+    return "";
+  }
+}
+
 export default function Editor() {
-  const [token, setToken] = useState(""),
+  const [token, setToken] = useState(readStoredSession),
+    [username, setUsername] = useState(""),
+    [password, setPassword] = useState(""),
+    [showPassword, setShowPassword] = useState(false),
+    [busy, setBusy] = useState(false),
     [items, setItems] = useState(null),
     [error, setError] = useState(""),
     [tab, setTab] = useState("content");
-  async function reload() {
-    setItems(await request("editor/content", { key: token }));
+
+  async function reload(activeToken = token) {
+    setItems(await request("editor/content", { key: activeToken }));
   }
+
+  useEffect(() => {
+    if (token && !items) {
+      reload(token).catch(() => {
+        setToken("");
+        try {
+          sessionStorage.removeItem("almaty-editor-token");
+        } catch {}
+      });
+    }
+  }, []);
+
+  async function handleSignIn(e) {
+    e.preventDefault();
+    setBusy(true);
+    setError("");
+    try {
+      const res = await request("editor/login", {
+        method: "POST",
+        data: { username: username.trim(), password },
+      });
+      setToken(res.token);
+      try {
+        sessionStorage.setItem("almaty-editor-token", res.token);
+      } catch {}
+      await reload(res.token);
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  function signOut() {
+    setToken("");
+    setItems(null);
+    setPassword("");
+    setTab("content");
+    try {
+      sessionStorage.removeItem("almaty-editor-token");
+    } catch {}
+  }
+
   return (
     <main className="admin">
-      <Logo />
-      <h1>Кабинет агентства</h1>
+      <div className="admin-topbar">
+        <Logo />
+        <a className="outline" href="/" target="_blank" rel="noreferrer">
+          Открыть сайт <ExternalLink size={15} />
+        </a>
+      </div>
+
       {!items ? (
-        <form
-          onSubmit={async (e) => {
-            e.preventDefault();
-            try {
-              await reload();
-              setError("");
-            } catch (err) {
-              setError(err.message);
-            }
-          }}
-        >
-          <label>
-            Ключ редактора
-            <input
-              type="password"
-              autoComplete="current-password"
-              required
-              value={token}
-              onChange={(e) => setToken(e.target.value)}
-            />
-          </label>
-          <button className="button">Войти</button>
-        </form>
+        <section className="signin-card">
+          <div className="signin-head">
+            <span className="eyeline">
+              <Lock size={14} /> Доступ для сотрудников
+            </span>
+            <h1>Вход в кабинет агентства</h1>
+            <p className="muted">
+              Введите рабочий логин и пароль сотрудника для управления турами,
+              WhatsApp и заявками.
+            </p>
+          </div>
+
+          <form onSubmit={handleSignIn} className="signin-form">
+            <div className="field-block">
+              <label htmlFor="editor-username">Логин (никнейм)</label>
+              <input
+                id="editor-username"
+                name="username"
+                type="text"
+                autoComplete="username"
+                spellCheck={false}
+                autoCapitalize="none"
+                autoCorrect="off"
+                enterKeyHint="next"
+                placeholder="admin"
+                required
+                value={username}
+                onChange={(e) => setUsername(e.target.value)}
+              />
+            </div>
+
+            <div className="field-block">
+              <label htmlFor="editor-password">Пароль</label>
+              <div className="password-wrap">
+                <input
+                  id="editor-password"
+                  name="password"
+                  type={showPassword ? "text" : "password"}
+                  autoComplete="current-password"
+                  enterKeyHint="done"
+                  required
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                />
+                <button
+                  type="button"
+                  className="password-toggle"
+                  onClick={() => setShowPassword((v) => !v)}
+                  aria-label={
+                    showPassword ? "Скрыть пароль" : "Показать пароль"
+                  }
+                >
+                  {showPassword ? <EyeOff size={17} /> : <Eye size={17} />}
+                  <span>{showPassword ? "Скрыть" : "Показать"}</span>
+                </button>
+              </div>
+            </div>
+
+            {error && <p role="alert">{error}</p>}
+
+            <button type="submit" className="button signin-submit" disabled={busy}>
+              {busy ? "Входим…" : "Войти в кабинет"}
+            </button>
+          </form>
+        </section>
       ) : (
         <>
+          <div className="admin-header-row">
+            <h1>Управление сайтом и заявками</h1>
+            <button type="button" className="outline" onClick={signOut}>
+              <LogOut size={15} /> Выйти
+            </button>
+          </div>
+
           <div className="pills">
-            <button aria-pressed={tab==="whatsapp"} onClick={()=>setTab("whatsapp")}>WhatsApp</button>
             <button
+              type="button"
               aria-pressed={tab === "content"}
               onClick={() => setTab("content")}
             >
-              Материалы
+              Материалы ({items.length - 1})
             </button>
             <button
+              type="button"
+              aria-pressed={tab === "whatsapp"}
+              onClick={() => setTab("whatsapp")}
+            >
+              Шаблон и номер WhatsApp
+            </button>
+            <button
+              type="button"
               aria-pressed={tab === "sales"}
               onClick={() => setTab("sales")}
             >
-              Аналитика и продажи
-            </button>
-            <button
-              onClick={() => {
-                setToken("");
-                setItems(null);
-                setTab("content");
-              }}
-            >
-              Выйти
+              Аналитика и заявки
             </button>
           </div>
-          {tab === "whatsapp" ? <WhatsAppSettings token={token} /> : tab === "sales" ? (
+
+          {tab === "whatsapp" ? (
+            <WhatsAppSettings token={token} />
+          ) : tab === "sales" ? (
             <Sales token={token} items={items} />
           ) : (
             <>
-              <button
-                className="outline"
-                onClick={async () => {
-                  try {
-                    await request("editor/create", {
-                      key: token,
-                      method: "POST",
-                      data: {},
-                    });
-                    await reload();
-                  } catch (e) {
-                    setError(e.message);
-                  }
-                }}
-              >
-                Добавить маршрут
-              </button>
-              <p>
-                Изменения видны гостям после публикации. Откройте материал,
-                чтобы отредактировать его.
-              </p>
+              <div className="admin-actions-bar">
+                <button
+                  type="button"
+                  className="button"
+                  onClick={async () => {
+                    try {
+                      await request("editor/create", {
+                        key: token,
+                        method: "POST",
+                        data: {},
+                      });
+                      await reload();
+                    } catch (e) {
+                      setError(e.message);
+                    }
+                  }}
+                >
+                  + Добавить маршрут
+                </button>
+                <span className="muted">
+                  Изменения видны посетителям сразу после нажатия «Опубликовать».
+                </span>
+              </div>
               {items.map((entry) => (
                 <Entry
                   key={entry.id + "-" + entry.version}
                   entry={entry}
                   token={token}
-                  reload={reload}
+                  reload={() => reload()}
                 />
               ))}
             </>
           )}
         </>
       )}
-      {error && <p role="alert">{error}</p>}
-      <p>
-        <a className="link" href="/" target="_blank" rel="noreferrer">
-          Посмотреть сайт ↗
-        </a>
-      </p>
     </main>
   );
 }

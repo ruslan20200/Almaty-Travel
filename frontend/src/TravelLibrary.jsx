@@ -8,29 +8,29 @@ const guides = [
     "kolsai-kaindy-one-or-two-days",
     "Озёра за 1 день или за 2 дня с ночёвкой?",
     "One day or overnight at the lakes?",
-    "Экспресс идёт с 06:00 до 23:00. Если хотите выехать в 08:00, встретить закат и спокойно погулять у воды — берите 2 дня с ночёвкой в Саты.",
+    "Экспресс идёт с 06:00 до 23:00. Если хотите выехать в 08:00, встретить закат и спокойно погулять у воды — выбирайте 2 дня с ночёвкой в Саты.",
     "The express runs 06:00–23:00. For an 08:00 departure, sunset views, and unhurried lakeside walks, pick the 2-day stay in Saty.",
   ],
   [
     "charyn-walking-and-day-trip",
     "Сколько идти пешком в Чарынском каньоне?",
     "How much walking is there in Charyn?",
-    "Прогулка по Долине замков до реки — около 2,5 км в одну сторону по пологой тропе. Обратно к смотровой площадке ходят эко-шаттлы.",
-    "Walking down the Valley of Castles to the river is ~2.5 km on a gentle path, with park eco-shuttles available back up.",
+    "Спуск по Долине замков до реки Чарын — около 2,5 км по пологой тропе. Обратно к смотровой площадке курсируют парковые внедорожники.",
+    "Walking down the Valley of Castles to the river is ~2.5 km on a gentle path, with park shuttles available back up.",
   ],
   [
     "yurt-stay-kolsai",
     "Как устроена ночёвка в юрте или гостевом доме?",
     "What is a yurt or guest house stay like?",
-    "В селе Саты доступны тёплые семейные гостевые дома с душем и домашней кухней, а летом и в межсезонье — уютные традиционные юрты.",
-    "Saty village offers warm family guest houses with showers and home cooking, plus authentic traditional yurts in warmer months.",
+    "В селе Саты работают тёплые семейные гостевые дома с душем и домашней кухней, а в тёплый сезон — традиционные войлочные юрты.",
+    "Saty village offers warm family guest houses with showers and home cooking, plus authentic felt yurts in warmer months.",
   ],
   [
     "booking-private-tour-from-almaty",
-    "Как проходит бронирование и оплата?",
+    "Как проходит согласование и бронь?",
     "How do booking and confirmation work?",
-    "Оставьте заявку на сайте или нажмите «Спросить в WhatsApp». Менеджер проверит свободный внедорожник на вашу дату и пришлёт точный расчёт.",
-    "Submit a quick inquiry or tap WhatsApp. The manager confirms 4×4 availability for your date and sends your exact group quote.",
+    "Оставьте заявку на сайте или напишите в WhatsApp. Менеджер проверит свободный экипаж на вашу дату и подтвердит стоимость.",
+    "Submit an inquiry or message us on WhatsApp. Our manager confirms 4×4 availability for your date and finalises your quote.",
   ],
 ];
 
@@ -42,23 +42,23 @@ export default function TravelLibrary() {
 
   return (
     <section className="library-section" id="travel-guide">
-      <div className="library-header">
+      <div className="library-header" data-reveal>
         <div>
           <span className="eyeline">
-            <Camera size={14} />{" "}
-            {t("Архив реальных поездок", "Real Trip Photo Archive")}
+            04 · <Camera size={13} />{" "}
+            {t("ФОТОАРХИВ ЭКСПЕДИЦИЙ", "EXPEDITION PHOTO ARCHIVE")}
           </span>
           <h2>
             {t(
-              "22 фотоальбома и 402 настоящих кадра из экспедиций",
-              "22 photo albums & 402 real expedition shots",
+              "22 альбома и 402 документальных снимка с маршрутов",
+              "22 albums & 402 documentary shots from the road",
             )}
           </h2>
         </div>
         <p>
           {t(
-            "Все снимки сделаны гидами и путешественниками агентства — именно так выглядят локации вживую.",
-            "Every photograph was taken on real agency trips — see the places exactly as they look.",
+            "Настоящие фотографии из поездок агентства по озёрам, каньонам и перевалам — без ретуши и стоковых картинок.",
+            "Authentic agency photographs across lakes, canyons, and mountain passes — zero stock imagery.",
           )}
         </p>
       </div>
@@ -67,6 +67,7 @@ export default function TravelLibrary() {
         className="album-strip"
         role="tablist"
         aria-label={t("Фотоальбомы", "Photo albums")}
+        data-reveal
       >
         {albums.map((a) => {
           const active = a.id === currentAlbum.id;
@@ -94,11 +95,11 @@ export default function TravelLibrary() {
         })}
       </div>
 
-      <div className="album-showcase">
+      <div className="album-showcase" data-reveal>
         <div className="album-meta-bar">
           <strong>
             {currentTitle} · {currentAlbum.photos.length}{" "}
-            {t("фото", "photos")}
+            {t("кадров", "photos")}
           </strong>
           <a
             className="link"
@@ -106,10 +107,10 @@ export default function TravelLibrary() {
             rel="noreferrer"
             href={currentAlbum.source}
           >
-            {t("Оригинал альбома ↗", "Original album ↗")}
+            {t("Альбом на almaty-travel.kz ↗", "Original album ↗")}
           </a>
         </div>
-        <div className="archive-grid">
+        <div className="archive-grid" key={currentAlbum.id}>
           {currentAlbum.photos.slice(0, shown).map((key, i) => (
             <a
               className="archive-thumb"
@@ -132,19 +133,19 @@ export default function TravelLibrary() {
             className="outline"
             onClick={() => setShown(shown + 12)}
           >
-            {t("Показать ещё кадры", "Load more photos")} (
+            {t("Загрузить ещё снимки", "Load more photos")} (
             {currentAlbum.photos.length - shown})
           </button>
         )}
       </div>
 
-      <div className="guide-cards-wrap">
+      <div className="guide-cards-wrap" data-reveal>
         <div className="guide-heading">
-          <BookOpen size={18} />
+          <BookOpen size={17} />
           <h3>
             {t(
-              "Полезные шпаргалки перед поездкой",
-              "Helpful tips before you go",
+              "Практические ответы по маршрутам",
+              "Practical route notes",
             )}
           </h3>
         </div>
@@ -165,8 +166,7 @@ export default function TravelLibrary() {
                   "/"
                 }
               >
-                {t("Статья на сайте агентства", "Full guide")}{" "}
-                <ArrowUpRight size={14} />
+                {t("Читать полностью", "Read guide")} <ArrowUpRight size={14} />
               </a>
             </article>
           ))}

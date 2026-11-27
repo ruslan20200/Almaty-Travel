@@ -13,7 +13,7 @@ import {
   MapPin,
   CalendarDays,
   MessageCircle,
-  Sparkles,
+  Compass,
   Heart,
   Users,
 } from "lucide-react";
@@ -54,7 +54,7 @@ async function closeTopLayer(element, onDone) {
     if (animations.length > 0) {
       await Promise.race([
         Promise.allSettled(animations.map((a) => a.finished)),
-        new Promise((r) => setTimeout(r, 400)),
+        new Promise((r) => setTimeout(r, 350)),
       ]);
     }
     element.removeAttribute("data-closing");
@@ -100,11 +100,7 @@ function Inquiry({ tour }) {
           visit: visit(),
         },
       });
-      setResult({
-        code,
-        date,
-        guests,
-      });
+      setResult({ code, date, guests });
     } catch (err) {
       setError(err.message);
     } finally {
@@ -115,26 +111,27 @@ function Inquiry({ tour }) {
   if (result)
     return (
       <div className="notice">
-        <h3>{tr("Заявка сохранена!", "Request received!")}</h3>
+        <h3>{tr("Заявка зарегистрирована", "Request saved")}</h3>
         <p>
-          {tr("Номер заявки", "Request number")} <strong>{result.code}</strong>.{" "}
+          {tr("Номер обращения:", "Reference code:")}{" "}
+          <strong>{result.code}</strong>.{" "}
           {tr(
-            "Контакты уже переданы в кабинет менеджера — мы свяжемся с вами для подтверждения деталей.",
-            "Your details are in the manager dashboard — we will reach out shortly.",
+            "Менеджер агентства уже видит ваши контакты и дату выезда.",
+            "Our manager has received your contact details and preferred date.",
           )}
         </p>
         <a
           className="button wa-button"
           href={whatsappHref(
             tour,
-            `${tr("Заявка", "Request")} #${result.code} · ${result.date} · ${result.guests} ${tr("чел.", "guests")}`,
+            `${tr("Заявка", "Ref")} #${result.code} · ${result.date} · ${result.guests} ${tr("чел.", "guests")}`,
           )}
           target="_blank"
           rel="noreferrer"
           onClick={() => log("whatsapp_click", "request", tour.id)}
         >
-          <MessageCircle size={17} />{" "}
-          {tr("Ускорить ответ в WhatsApp", "Open WhatsApp now")}
+          <MessageCircle size={16} />{" "}
+          {tr("Написать менеджеру в WhatsApp", "Continue on WhatsApp")}
         </a>
       </div>
     );
@@ -147,11 +144,17 @@ function Inquiry({ tour }) {
     >
       <div className="formrow">
         <label>
-          {tr("Дата выезда", "Departure date")}
-          <input name="date" type="date" required min={today} defaultValue={today} />
+          {tr("Желаемая дата", "Departure date")}
+          <input
+            name="date"
+            type="date"
+            required
+            min={today}
+            defaultValue={today}
+          />
         </label>
         <label>
-          {tr("Количество гостей", "Number of guests")}
+          {tr("Число участников", "Group size")}
           <input
             name="guests"
             type="number"
@@ -164,12 +167,12 @@ function Inquiry({ tour }) {
       </div>
       <div className="formrow">
         <label>
-          {tr("Ваше имя", "Your name")}
+          {tr("Имя", "Full name")}
           <input
             name="name"
             autoComplete="name"
             maxLength={100}
-            placeholder={tr("Например, Алия", "e.g. Aliya")}
+            placeholder={tr("Как к вам обращаться", "Your name")}
             required
           />
         </label>
@@ -186,24 +189,27 @@ function Inquiry({ tour }) {
         </label>
       </div>
       <label>
-        {tr("Email (необязательно)", "Email (optional)")}
+        {tr("Email (по желанию)", "Email (optional)")}
         <input type="email" name="email" autoComplete="email" maxLength={254} />
       </label>
       <label>
-        {tr("Пожелания по темпу, детям или ночёвке", "Notes on pace, kids or stay (optional)")}
+        {tr(
+          "Комментарий (отель, дети, пожелания по темпу)",
+          "Notes (hotel, children, preferred pace)",
+        )}
         <textarea name="note" maxLength={1200} rows={3} />
       </label>
       <p className="muted">
         {tr(
-          "Заявка сразу отобразится у менеджера агентства. Оплата на сайте не списывается.",
-          "Your request goes directly to the manager. No online payment is charged now.",
+          "Менеджер проверит свободный экипаж на выбранную дату и пришлёт точный расчёт.",
+          "Our team will confirm vehicle availability and send an exact quote for your group.",
         )}
       </p>
       <button className="button" disabled={busy}>
         {busy
-          ? tr("Отправляем…", "Sending…")
-          : tr("Оставить заявку", "Submit request")}{" "}
-        <ArrowRight size={16} />
+          ? tr("Отправка…", "Sending…")
+          : tr("Отправить заявку", "Send inquiry")}{" "}
+        <ArrowRight size={15} />
       </button>
       {error && <p role="alert">{error}</p>}
     </form>
@@ -213,7 +219,7 @@ function Inquiry({ tour }) {
 const SAMPLE_WISHES = [
   [
     "Два дня на озёрах с ночёвкой в Саты без спешки",
-    "Two days by the lakes with a cosy night in Saty",
+    "Two days by the lakes with an overnight stay in Saty",
   ],
   [
     "Успеть за один день увидеть Каинды, Кольсай и Чарын",
@@ -242,15 +248,19 @@ function Matcher({ tours, open }) {
   return (
     <div className="matcher-box">
       <span className="eyeline">
-        <Sparkles size={15} /> {tr("Умный подбор маршрута", "Smart Tour Matcher")}
+        <Compass size={14} />{" "}
+        {tr("ПОДБОР ПРОГРАММЫ", "ROUTE RECOMMENDATION")}
       </span>
       <h2>
-        {tr("Опишите идеальную поездку своими словами", "Describe your ideal day in your own words")}
-      </h2>
-      <p>
         {tr(
-          "Локальный алгоритм сопоставит пожелания, места и количество дней с 34 реальными программами агентства.",
-          "Matches your timeframe, pace, and places against all 34 agency experiences.",
+          "Опишите, сколько у вас дней и что хочется увидеть",
+          "Tell us how many days you have and what you want to see",
+        )}
+      </h2>
+      <p className="muted">
+        {tr(
+          "Выберите готовый сценарий ниже или напишите в свободной форме — мы сопоставим запрос с каталогом агентства.",
+          "Pick an example below or write your own — matched directly against all 34 agency programmes.",
         )}
       </p>
 
@@ -277,7 +287,7 @@ function Matcher({ tours, open }) {
         }}
       >
         <label>
-          {tr("Ваши пожелания", "Your preferences")}
+          {tr("Ваш запрос", "Your request")}
           <textarea
             required
             minLength="3"
@@ -288,27 +298,34 @@ function Matcher({ tours, open }) {
               setMatch(undefined);
             }}
             placeholder={tr(
-              "Например: хотим с семьёй на 2 дня к озёрам и переночевать в юрте",
-              "For example: two days with family by the lakes and a yurt stay",
+              "Например: хотим на 2 дня к горным озёрам с ночёвкой в Саты",
+              "For example: 2 days at the mountain lakes with a night in Saty",
             )}
           />
         </label>
         <button className="button">
-          {tr("Подобрать тур", "Find my tour")} <ArrowRight size={16} />
+          {tr("Найти подходящий маршрут", "Find matching tour")}{" "}
+          <ArrowRight size={15} />
         </button>
       </form>
       {match === null && (
         <p role="status" className="notice">
           {tr(
-            "Точного совпадения не нашлось — попробуйте указать число дней (1, 2, 3, 4) или локацию (Кольсай, Чарын, Актау, Шымбулак).",
-            "No close match yet — try adding a day count (1–4) or place name (Kolsai, Charyn, Aktau).",
+            "Уточните количество дней (1, 2, 3, 4) или название места (Кольсай, Чарын, Актау, Шымбулак).",
+            "Try specifying the number of days (1–4) or a place name (Kolsai, Charyn, Aktau).",
           )}
         </p>
       )}
       {match && (
         <div className="notice match-card" role="status">
           <div className="match-card-row">
-            <img src={"/photos/" + match.photo} alt={match.title} />
+            <img
+              src={"/photos/" + match.photo}
+              alt={match.title}
+              onError={(e) => {
+                e.currentTarget.src = "/photos/kaindy.webp";
+              }}
+            />
             <div>
               <small>
                 {duration(match.days)} · {priceLabel(match)}
@@ -320,7 +337,7 @@ function Matcher({ tours, open }) {
                 className="button"
                 onClick={() => open("detail", match)}
               >
-                {tr("Открыть программу →", "See itinerary →")}
+                {tr("Открыть маршрут →", "Open itinerary →")}
               </button>
             </div>
           </div>
@@ -350,7 +367,6 @@ export default function TripDialog({
     const previous = document.body.style.overflow;
     document.body.style.overflow = "hidden";
 
-    // Mandatory fallback per modern-web-guidance light-dismiss-a-dialog
     let onBackdropClick;
     if (!("closedBy" in HTMLDialogElement.prototype)) {
       onBackdropClick = (event) => {
@@ -397,260 +413,274 @@ export default function TripDialog({
       }}
       onClose={() => close()}
     >
-      <button
-        ref={heading}
-        type="button"
-        aria-label={tr("Закрыть", "Close")}
-        className="close"
-        onClick={() => closeTopLayer(ref.current, close)}
-      >
-        <X size={20} />
-      </button>
+      <div className="dialog-frame">
+        <button
+          ref={heading}
+          type="button"
+          aria-label={tr("Закрыть окно", "Close dialog")}
+          className="close"
+          onClick={() => closeTopLayer(ref.current, close)}
+        >
+          <X size={19} />
+        </button>
 
-      {kind === "detail" && tour && (
-        <>
-          <div className="detail-hero">
-            <img
-              className="detail-image"
-              src={"/photos/" + tour.photo}
-              alt={photoLabel(tour.photo)}
-            />
-            {onToggleSave && (
-              <button
-                type="button"
-                className={"save-fab" + (isSaved ? " is-saved" : "")}
-                onClick={() => onToggleSave(tour.id)}
-                aria-label={
-                  isSaved
-                    ? tr("Убрать из избранного", "Remove from saved")
-                    : tr("Сохранить маршрут", "Save tour")
-                }
-              >
-                <Heart size={18} fill={isSaved ? "currentColor" : "none"} />
-              </button>
-            )}
-          </div>
-          <div className="dialog-body">
-            <div className="dialog-badges">
-              <span className="badge-pill">
-                <CalendarDays size={14} /> {duration(tour.days)}
-              </span>
-              <span className="badge-pill">
-                {categoryName(tour.listing?.category)}
-              </span>
-            </div>
-            <h2>{tour.title}</h2>
-            <p className="dialog-lead">{tour.description}</p>
-            <p className="muted">
-              <MapPin size={16} /> {tour.places}
-            </p>
-
-            <div className="dialog-price-panel">
-              <div>
-                <small>{tr("Стоимость программы", "Programme pricing")}</small>
-                <strong className="dialog-price-main">{priceLabel(tour)}</strong>
-                {splitPriceLabel(tour, groupSize) && (
-                  <span className="dialog-split-line">
-                    {splitPriceLabel(tour, groupSize)}
-                  </span>
-                )}
-              </div>
-              {tour.listing?.amount && tour.id !== "snow-school" && (
-                <div className="dialog-group-calc">
-                  <span>
-                    <Users size={14} /> {tr("Делим на:", "Split by:")}
-                  </span>
-                  <div className="mini-stepper">
-                    {[2, 4, 6].map((n) => (
-                      <button
-                        key={n}
-                        type="button"
-                        aria-pressed={groupSize === n}
-                        onClick={() => setGroupSize(n)}
-                      >
-                        {n}
-                      </button>
-                    ))}
-                  </div>
-                </div>
+        {kind === "detail" && tour && (
+          <>
+            <div className="detail-hero">
+              <img
+                key={tour.photo}
+                className="detail-image"
+                src={"/photos/" + tour.photo}
+                alt={photoLabel(tour.photo) || tour.title}
+                loading="eager"
+                decoding="async"
+                onError={(e) => {
+                  e.currentTarget.onerror = null;
+                  e.currentTarget.src = "/photos/charyn-valley-of-castles.webp";
+                }}
+              />
+              <div className="detail-hero-shade" />
+              {onToggleSave && (
+                <button
+                  type="button"
+                  className={"save-fab" + (isSaved ? " is-saved" : "")}
+                  onClick={() => onToggleSave(tour.id)}
+                  aria-label={
+                    isSaved
+                      ? tr("Убрать из избранного", "Remove from saved")
+                      : tr("Сохранить в избранное", "Save tour")
+                  }
+                >
+                  <Heart size={17} fill={isSaved ? "currentColor" : "none"} />
+                </button>
               )}
             </div>
 
-            {tour.listing?.priceSource && !tour.rate && (
-              <p className="price-footnote">
-                {tr(
-                  "Ориентир из открытого прайса агентства (проверено 27.11.2026). Точную сумму под вашу дату и состав группы подтвердит менеджер.",
-                  "Guide amount from the agency catalogue (checked 27 Nov 2026). Exact quote confirmed for your date and group.",
-                )}{" "}
+            <div className="dialog-body">
+              <div className="dialog-badges">
+                <span className="badge-pill">
+                  <CalendarDays size={13} /> {duration(tour.days)}
+                </span>
+                <span className="badge-pill">
+                  {categoryName(tour.listing?.category)}
+                </span>
+              </div>
+              <h2>{tour.title}</h2>
+              <p className="dialog-lead">{tour.description}</p>
+              <p className="muted">
+                <MapPin size={15} /> {tour.places}
+              </p>
+
+              <div className="dialog-price-panel">
+                <div>
+                  <small>{tr("Ориентир стоимости", "Programme rate")}</small>
+                  <strong className="dialog-price-main">
+                    {priceLabel(tour)}
+                  </strong>
+                  {splitPriceLabel(tour, groupSize) && (
+                    <span className="dialog-split-line">
+                      {splitPriceLabel(tour, groupSize)}
+                    </span>
+                  )}
+                </div>
+                {tour.listing?.amount && tour.id !== "snow-school" && (
+                  <div className="dialog-group-calc">
+                    <span>
+                      <Users size={14} /> {tr("Группа:", "Group:")}
+                    </span>
+                    <div className="mini-stepper">
+                      {[2, 4, 6].map((n) => (
+                        <button
+                          key={n}
+                          type="button"
+                          aria-pressed={groupSize === n}
+                          onClick={() => setGroupSize(n)}
+                        >
+                          {n}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </div>
+
+              {tour.listing?.priceSource && !tour.rate && (
+                <p className="price-footnote">
+                  {tr(
+                    "Данные из прайса агентства (проверено 27.11.2026). Итоговый расчёт зависит от даты и состава группы.",
+                    "Published agency guide rate (checked 27 Nov 2026). Exact quote confirmed for your date and group.",
+                  )}{" "}
+                  <a
+                    className="link"
+                    target="_blank"
+                    rel="noreferrer"
+                    href={tour.listing.priceSource}
+                  >
+                    {tr("Первоисточник ↗", "Source ↗")}
+                  </a>
+                </p>
+              )}
+
+              <h3>{tr("Маршрут и расписание", "Itinerary")}</h3>
+              <ol className="itinerary">
+                {tour.program
+                  .split("\n")
+                  .filter(Boolean)
+                  .map((s, i) => (
+                    <li key={i}>{s.replace(/^\d+\.\s*/, "")}</li>
+                  ))}
+              </ol>
+
+              {tour.listing?.source && (
                 <a
                   className="link"
                   target="_blank"
                   rel="noreferrer"
-                  href={tour.listing.priceSource}
+                  href={tour.listing?.source}
                 >
-                  {tr("Источник цены ↗", "Price source ↗")}
+                  {tr(
+                    "Описание на almaty-travel.kz ↗",
+                    "Original page on almaty-travel.kz ↗",
+                  )}
                 </a>
-              </p>
-            )}
+              )}
 
-            <h3>{tr("Программа по шагам", "Step-by-step itinerary")}</h3>
-            <ol className="itinerary">
-              {tour.program
-                .split("\n")
-                .filter(Boolean)
-                .map((s, i) => (
-                  <li key={i}>{s.replace(/^\d+\.\s*/, "")}</li>
-                ))}
-            </ol>
+              {tour.listing?.category === "tour" && (
+                <>
+                  <h3>{tr("Организация поездки", "Included arrangements")}</h3>
+                  <p>
+                    {tour.listing.jeepPackage
+                      ? tr(
+                          "В базовый пакет включены внедорожник 4×4 с топливом, услуги гида-водителя, питьевая вода и экологические сборы нацпарков. Размещение в Саты и питание согласуются под вашу группу.",
+                          "Includes a prepared 4×4 SUV with fuel, guide-driver, drinking water, and national park fees. Lodging and meals are arranged to suit your group.",
+                        )
+                      : tr(
+                          "Индивидуальная подача к отелю в Алматы и сопровождение по маршруту. Входные билеты и обед уточняются при подтверждении.",
+                          "Private hotel pickup in Almaty and full route guidance. Entry tickets and meals confirmed upon booking.",
+                        )}
+                  </p>
+                </>
+              )}
 
-            {tour.listing?.source && (
-              <a
-                className="link"
-                target="_blank"
-                rel="noreferrer"
-                href={tour.listing?.source}
-              >
-                {tr(
-                  "Страница маршрута на almaty-travel.kz ↗",
-                  "Original page on almaty-travel.kz ↗",
-                )}
-              </a>
-            )}
-
-            {tour.listing?.category === "tour" && (
-              <>
-                <h3>{tr("Что включено", "What’s arranged")}</h3>
-                <p>
-                  {tour.listing.jeepPackage
-                    ? tr(
-                        "Подготовленный внедорожник 4×4 с топливом, опытный гид-водитель, питьевая вода и эко-сборы нацпарков. Проживание (гостевой дом / юрта) и питание подбираются под ваш вкус.",
-                        "Prepared 4×4 SUV with fuel, guide-driver, drinking water and national park fees. Guest house or yurt stays and meals are tailored to your group.",
-                      )
-                    : tr(
-                        "Встреча у отеля в Алматы, сопровождение и маршрут под ваш темп. Детали входных билетов и обеда уточняются при бронировании.",
-                        "Hotel pickup in Almaty, private guidance, and flexible stops. Tickets and meals confirmed when booking.",
-                      )}
-                </p>
-              </>
-            )}
-
-            {tour.id === "snow-school" ? (
-              <a
-                className="button"
-                href="https://snow-school.kz/"
-                target="_blank"
-                rel="noreferrer"
-              >
-                {tr("Записаться в школе ↗", "Book with the school ↗")}
-              </a>
-            ) : (
-              <div className="dialog-cta-bar">
+              {tour.id === "snow-school" ? (
                 <a
-                  className="button wa-button"
-                  href={whatsappHref(tour)}
+                  className="button"
+                  href="https://snow-school.kz/"
                   target="_blank"
                   rel="noreferrer"
-                  onClick={() => log("whatsapp_click", "detail", tour.id)}
                 >
-                  <MessageCircle size={17} />
-                  {tr("Спросить в WhatsApp", "Ask on WhatsApp")}
+                  {tr("Перейти на сайт школы ↗", "Book with the school ↗")}
                 </a>
-                <button
-                  type="button"
-                  className="button"
-                  onClick={() => open("request", tour)}
-                >
-                  {tr("Оставить заявку на сайте", "Book via website")}{" "}
-                  <ArrowRight size={16} />
-                </button>
+              ) : (
+                <div className="dialog-cta-bar">
+                  <a
+                    className="button wa-button"
+                    href={whatsappHref(tour)}
+                    target="_blank"
+                    rel="noreferrer"
+                    onClick={() => log("whatsapp_click", "detail", tour.id)}
+                  >
+                    <MessageCircle size={16} />
+                    {tr("Написать в WhatsApp", "Ask on WhatsApp")}
+                  </a>
+                  <button
+                    type="button"
+                    className="button"
+                    onClick={() => open("request", tour)}
+                  >
+                    {tr("Оставить заявку на сайте", "Request quote")}{" "}
+                    <ArrowRight size={15} />
+                  </button>
+                </div>
+              )}
+            </div>
+          </>
+        )}
+
+        {kind === "request" && tour && (
+          <div className="dialog-body dialog-body-padded">
+            <span className="eyeline">
+              <MessageCircle size={14} />{" "}
+              {tr("ЗАЯВКА В АГЕНТСТВО", "DIRECT INQUIRY")}
+            </span>
+            <h2>{tr("Запросить точный расчёт", "Request exact group quote")}</h2>
+            <p className="dialog-lead">
+              <strong>{tour.title}</strong> · {priceLabel(tour)}
+            </p>
+            <Inquiry key={tour.id} tour={tour} />
+          </div>
+        )}
+
+        {(kind === "compare" || kind === "saved") && (
+          <div className="dialog-body dialog-body-padded">
+            <span className="eyeline">
+              {kind === "saved"
+                ? tr("ИЗБРАННЫЕ МАРШРУТЫ", "SAVED SHORTLIST")
+                : tr("СРАВНЕНИЕ ПРОГРАММ", "COMPARE ITINERARIES")}
+            </span>
+            <h2>
+              {kind === "saved"
+                ? tr("Отложенные варианты", "Saved tours")
+                : tr("Сравнение по дням и точкам", "Compare routes & pricing")}
+            </h2>
+            {!tours.length ? (
+              <p className="notice">
+                {tr(
+                  "Отметьте сердечком понравившиеся карточки в каталоге, чтобы сравнить их здесь.",
+                  "Save tour cards using the heart button to compare them side by side.",
+                )}
+              </p>
+            ) : (
+              <div className="comparegrid">
+                {tours.slice(0, 12).map((t) => (
+                  <article key={t.id} className="compare-item">
+                    <img
+                      src={"/photos/" + t.photo}
+                      alt={t.title}
+                      loading="lazy"
+                      onError={(e) => {
+                        e.currentTarget.src = "/photos/kaindy.webp";
+                      }}
+                    />
+                    <div>
+                      <small>{duration(t.days)}</small>
+                      <h3>{t.title}</h3>
+                      <strong className="compare-price">{priceLabel(t)}</strong>
+                      <p>{t.description}</p>
+                      <p className="muted">
+                        <MapPin size={14} /> {t.places}
+                      </p>
+                      <div className="compare-actions">
+                        <button
+                          type="button"
+                          className="button"
+                          onClick={() => open("detail", t)}
+                        >
+                          {tr("Программа →", "Open →")}
+                        </button>
+                        <a
+                          className="outline"
+                          href={whatsappHref(t)}
+                          target="_blank"
+                          rel="noreferrer"
+                        >
+                          WhatsApp
+                        </a>
+                      </div>
+                    </div>
+                  </article>
+                ))}
               </div>
             )}
           </div>
-        </>
-      )}
+        )}
 
-      {kind === "request" && tour && (
-        <div className="dialog-body">
-          <span className="eyeline">
-            <MessageCircle size={14} />{" "}
-            {tr("Прямая заявка менеджеру", "Direct agency inquiry")}
-          </span>
-          <h2>{tr("Запросить расчёт поездки", "Request your group quote")}</h2>
-          <p className="dialog-lead">
-            <strong>{tour.title}</strong> · {priceLabel(tour)}
-          </p>
-          <Inquiry key={tour.id} tour={tour} />
-        </div>
-      )}
-
-      {(kind === "compare" || kind === "saved") && (
-        <div className="dialog-body">
-          <span className="eyeline">
-            {kind === "saved"
-              ? tr("Ваша подборка избранного", "Your saved shortlist")
-              : tr("Наглядное сравнение", "Side-by-side comparison")}
-          </span>
-          <h2>
-            {kind === "saved"
-              ? tr("Сохранённые маршруты", "Saved tours")
-              : tr("Сравнение маршрутов", "Compare itineraries")}
-          </h2>
-          <p>
-            {tr(
-              "Сравните длительность, ключевые локации и ориентир бюджета.",
-              "Compare trip duration, stops, and guide pricing side by side.",
-            )}
-          </p>
-          {!tours.length ? (
-            <p className="notice">
-              {tr(
-                "Нажмите на сердечко на карточках маршрутов, чтобы собрать свою подборку для сравнения.",
-                "Tap the heart icon on any tour card to save it here for comparison.",
-              )}
-            </p>
-          ) : (
-            <div className="comparegrid">
-              {tours.slice(0, 12).map((t) => (
-                <article key={t.id} className="compare-item">
-                  <img src={"/photos/" + t.photo} alt={t.title} loading="lazy" />
-                  <div>
-                    <small>{duration(t.days)}</small>
-                    <h3>{t.title}</h3>
-                    <strong className="compare-price">{priceLabel(t)}</strong>
-                    <p>{t.description}</p>
-                    <p className="muted">
-                      <MapPin size={15} /> {t.places}
-                    </p>
-                    <div className="compare-actions">
-                      <button
-                        type="button"
-                        className="button"
-                        onClick={() => open("detail", t)}
-                      >
-                        {tr("Открыть →", "Open →")}
-                      </button>
-                      <a
-                        className="outline"
-                        href={whatsappHref(t)}
-                        target="_blank"
-                        rel="noreferrer"
-                      >
-                        WhatsApp
-                      </a>
-                    </div>
-                  </div>
-                </article>
-              ))}
-            </div>
-          )}
-        </div>
-      )}
-
-      {kind === "match" && (
-        <div className="dialog-body">
-          <Matcher tours={tours} open={open} />
-        </div>
-      )}
+        {kind === "match" && (
+          <div className="dialog-body dialog-body-padded">
+            <Matcher tours={tours} open={open} />
+          </div>
+        )}
+      </div>
     </dialog>
   );
 }

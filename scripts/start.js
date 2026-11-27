@@ -7,14 +7,18 @@ import { once } from "node:events";
 import { startApi } from "../backend/src/server.js";
 
 const root = fileURLToPath(new URL("../frontend/dist/", import.meta.url));
+// Start HTTP server immediately without waiting for remote DB handshake!
+const repositoriesPromise = process.env.DATABASE_URL
+  ? connectDatabase(process.env.DATABASE_URL)
+  : undefined;
+
 const api = startApi({
-  repositories: process.env.DATABASE_URL
-    ? await connectDatabase(process.env.DATABASE_URL)
-    : undefined,
+  repositoriesPromise,
   port: 0,
   dataDir: process.env.ALMATY_DATA,
 });
 await once(api, "listening");
+
 const mime = {
   ".html": "text/html; charset=utf-8",
   ".css": "text/css",
@@ -25,6 +29,7 @@ const mime = {
   ".woff": "font/woff",
   ".woff2": "font/woff2",
 };
+
 const port = Number(process.env.PORT || process.env.ALMATY_WEB_PORT || 5173);
 const site = createServer(async (req, res) => {
   try {
@@ -46,7 +51,9 @@ const site = createServer(async (req, res) => {
       );
       res.writeHead(response.status, {
         "Content-Type": "application/json; charset=utf-8",
-      ...(response.headers.get("location") ? { Location: response.headers.get("location") } : {}),
+        ...(response.headers.get("location")
+          ? { Location: response.headers.get("location") }
+          : {}),
         "Cache-Control": "no-store",
       });
       return res.end(Buffer.from(await response.arrayBuffer()));
@@ -58,16 +65,24 @@ const site = createServer(async (req, res) => {
     let route = decodeURIComponent(url.pathname);
     if (["/", "/editor", "/editor/"].includes(route)) route = "/index.html";
     const target = resolve(root, "." + route);
+    const ext = extname(target);
     if (
       !target.startsWith(resolve(root) + sep) ||
-      !mime[extname(target)] ||
+      !mime[ext] ||
       !(await stat(target)).isFile()
     ) {
       res.writeHead(404);
       return res.end();
     }
+    const cacheHeader =
+      ext === ".html"
+        ? "no-cache"
+        : route.startsWith("/assets/")
+          ? "public, max-age=31536000, immutable"
+          : "public, max-age=86400";
     res.writeHead(200, {
-      "Content-Type": mime[extname(target)],
+      "Content-Type": mime[ext],
+      "Cache-Control": cacheHeader,
       "X-Content-Type-Options": "nosniff",
     });
     res.end(req.method === "HEAD" ? undefined : await readFile(target));

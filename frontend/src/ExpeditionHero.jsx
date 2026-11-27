@@ -1,7 +1,6 @@
 import React, { useState } from "react";
 import {
   ArrowRight,
-  Sparkles,
   MapPin,
   Sun,
   Snowflake,
@@ -9,7 +8,6 @@ import {
   Search,
   ShieldCheck,
   CarFront,
-  Smile,
 } from "lucide-react";
 import { t } from "./locale.js";
 
@@ -21,10 +19,12 @@ const HERO_STORIES = [
     tourId: "overnight",
     placeRu: "Долина замков · Чарынский каньон",
     placeEn: "Valley of Castles · Charyn Canyon",
-    quoteRu: "«Никакой толпы и автобусов — остановились там, где захотели снимать!»",
-    quoteEn: "“No tour buses or rush — we stopped wherever we wanted photos!”",
-    guestRu: "Гости индивидуального тура · 4×4",
-    guestEn: "Private 4×4 guests",
+    quoteRu:
+      "«Никаких автобусов и спешки — остановились именно там, где захотели снимать»",
+    quoteEn:
+      "“No tour buses or rush — we stopped right where we wanted photographs”",
+    guestRu: "Индивидуальный выезд на 4×4",
+    guestEn: "Private 4×4 tour",
     pos: "50% 24%",
   },
   {
@@ -32,12 +32,14 @@ const HERO_STORIES = [
     photo: "/photos/joy-friends.jpg",
     season: "winter",
     tourId: "shymbulak",
-    placeRu: "Горный курорт Шымбулак · 2260 м",
-    placeEn: "Shymbulak Mountain Resort · 2,260 m",
-    quoteRu: "«За 40 минут из центра Алматы оказались среди снежных вершин с друзьями»",
-    quoteEn: "“40 minutes from downtown Almaty and we were riding snowy peaks together”",
-    guestRu: "Зимний выезд компанией",
-    guestEn: "Friends winter getaway",
+    placeRu: "Шымбулак · 2260 м над уровнем моря",
+    placeEn: "Shymbulak · 2,260 m elevation",
+    quoteRu:
+      "«Сорок минут от отеля в Алматы — и мы уже с друзьями среди снежных вершин»",
+    quoteEn:
+      "“Forty minutes from our hotel in Almaty and we were up in the snow with friends”",
+    guestRu: "Зимняя поездка в горы",
+    guestEn: "Winter mountain day",
     pos: "50% 20%",
   },
   {
@@ -45,12 +47,14 @@ const HERO_STORIES = [
     photo: "/photos/joy-snow-laugh.jpg",
     season: "winter",
     tourId: "snow-school",
-    placeRu: "Тянь-Шань · Зимние эмоции",
-    placeEn: "Tian Shan · Winter emotions",
-    quoteRu: "«Даже если впервые на склоне — инструктор и гид делают день праздником»",
-    quoteEn: "“Even on your first day in the snow, the guide makes it unforgettable”",
-    guestRu: "Школа сноуборда и горных лыж",
-    guestEn: "Ski & Snowboard School",
+    placeRu: "Заилийский Алатау · Зимний сезон",
+    placeEn: "Trans-Ili Alatau · Winter season",
+    quoteRu:
+      "«Утром забрали у дверей, помогли со снаряжением — день прошёл на одном дыхании»",
+    quoteEn:
+      "“Picked up at the door, fitted gear smoothly — the whole day felt effortless”",
+    guestRu: "Горные лыжи и сноуборд",
+    guestEn: "Ski & snowboard experience",
     pos: "50% 22%",
   },
   {
@@ -58,12 +62,14 @@ const HERO_STORIES = [
     photo: "/photos/joy-pilot.webp",
     season: "all",
     tourId: "helicopter",
-    placeRu: "Над ледниками Алатау · Авиатур",
-    placeEn: "Above Alatau glaciers · Helicopter tour",
-    quoteRu: "«Увидеть изумрудные озёра и пики с высоты — впечатление на всю жизнь»",
-    quoteEn: "“Seeing emerald lakes and peaks from the cockpit stays with you forever”",
-    guestRu: "Индивидуальный полёт",
-    guestEn: "Private scenic flight",
+    placeRu: "Ледники Алатау · Обзорный вылет",
+    placeEn: "Alatau glaciers · Scenic flight",
+    quoteRu:
+      "«Увидеть озёра и хребты Тянь-Шаня из кабины пилота — кадры, которые не забываются»",
+    quoteEn:
+      "“Seeing Tian Shan peaks and alpine lakes from the cockpit stays with you forever”",
+    guestRu: "Авиаэкскурсия из Алматы",
+    guestEn: "Private aerial tour",
     pos: "50% 25%",
   },
 ];
@@ -91,14 +97,10 @@ export default function ExpeditionHero({
     <div className="hero-stage">
       <div className="hero-glow" aria-hidden="true" />
       <div className="wrap hero-grid">
-        <div className="hero-copy">
+        <div className="hero-copy" data-reveal>
           <div className="hero-topline">
-            <span className="sun-badge">
-              <Smile size={15} />
-              {t(
-                "Счастливые лица · 0% ИИ-картинок",
-                "Real happy guests · 0% AI images",
-              )}
+            <span className="agency-kicker">
+              KAZAKHSTAN TRAVEL AGENCY · С 2011 ГОДА
             </span>
             <div
               className="season-switch"
@@ -110,21 +112,21 @@ export default function ExpeditionHero({
                 aria-pressed={season === "all"}
                 onClick={() => handleSeason("all")}
               >
-                {t("Круглый год", "All year")}
+                {t("Все сезоны", "All seasons")}
               </button>
               <button
                 type="button"
                 aria-pressed={season === "summer"}
                 onClick={() => handleSeason("summer")}
               >
-                <Sun size={14} /> {t("Летом", "Summer")}
+                <Sun size={13} /> {t("Летом", "Summer")}
               </button>
               <button
                 type="button"
                 aria-pressed={season === "winter"}
                 onClick={() => handleSeason("winter")}
               >
-                <Snowflake size={14} /> {t("Зимой", "Winter")}
+                <Snowflake size={13} /> {t("Зимой", "Winter")}
               </button>
             </div>
           </div>
@@ -132,8 +134,7 @@ export default function ExpeditionHero({
           <h1 className="hero-headline">
             {home.title.endsWith(suffix) ? (
               <>
-                {home.title.slice(0, -suffix.length).trim()}{" "}
-                <em>{suffix}</em>
+                {home.title.slice(0, -suffix.length).trim()} <em>{suffix}</em>
               </>
             ) : (
               home.title
@@ -144,8 +145,8 @@ export default function ExpeditionHero({
             {home.description}{" "}
             <span className="hero-motto">
               {t(
-                "Вы сами управляете темпом отдыха — в машине только близкие люди.",
-                "You set the pace — the 4×4 is exclusively for your people.",
+                "Вы сами задаёте ритм поездки — в машине только ваша компания и опытный гид.",
+                "You set the rhythm of the day — just your company and an experienced guide.",
               )}
             </span>
           </p>
@@ -159,7 +160,7 @@ export default function ExpeditionHero({
               });
             }}
           >
-            <Search size={18} className="hero-search-icon" aria-hidden="true" />
+            <Search size={17} className="hero-search-icon" aria-hidden="true" />
             <input
               type="search"
               value={searchQuery}
@@ -169,22 +170,21 @@ export default function ExpeditionHero({
                 "Search places: Kolsai, Kaindy, Charyn, Shymbulak, yurt",
               )}
               placeholder={t(
-                "Куда хотите? Кольсай, Каинды, Чарын, юрта, лыжи…",
-                "Where to? Kolsai, Kaindy, Charyn, yurt, ski…",
+                "Найти локацию: Кольсай, Каинды, Чарын, Актау, юрта…",
+                "Search destination: Kolsai, Kaindy, Charyn, Aktau, yurt…",
               )}
             />
             <button type="submit" className="button hero-search-btn">
-              {t("Найти тур", "Explore")} <ArrowRight size={16} />
+              {t("Смотреть туры", "View tours")} <ArrowRight size={15} />
             </button>
           </form>
 
           <div className="hero-cta-row">
             <a className="outline hero-builder-cta" href="#trip-builder">
-              {t("Собрать маршрут за 30 сек", "Build route in 30s")}
+              {t("Рассчитать маршрут по дням", "Plan itinerary & budget")}
             </a>
             <button type="button" className="link hero-ai-cta" onClick={onMatch}>
-              <Sparkles size={16} />{" "}
-              {t("Описать желание своими словами", "Describe your wish (AI)")}
+              {t("Подобрать по вашим пожеланиям →", "Match by preferences →")}
             </button>
           </div>
 
@@ -199,19 +199,19 @@ export default function ExpeditionHero({
               <strong>
                 <Star size={14} fill="currentColor" className="star-gold" /> 4.9
                 {" · "}
-                {t("С 2011 года в Алматы", "Trusted in Almaty since 2011")}
+                {t("Реальные отзывы гостей в Google", "Verified Google Reviews")}
               </strong>
               <span>
                 {t(
-                  "34 авторские программы · Встреча у отеля · Свой гид-водитель",
-                  "34 curated experiences · Hotel pickup · Personal guide-driver",
+                  "34 направления · Встреча у дверей отеля · Подготовленные 4×4",
+                  "34 routes · Hotel pickup in Almaty · Prepared 4×4 vehicles",
                 )}
               </span>
             </div>
           </div>
         </div>
 
-        <div className="hero-mosaic">
+        <div className="hero-mosaic" data-reveal style={{ "--delay": "90ms" }}>
           <div className="mosaic-main">
             <img
               key={current.photo}
@@ -222,7 +222,7 @@ export default function ExpeditionHero({
             />
             <div className="mosaic-scrim" />
             <div className="mosaic-top-chip">
-              <MapPin size={14} />
+              <MapPin size={13} />
               <span>{t(current.placeRu, current.placeEn)}</span>
             </div>
             <div className="mosaic-caption">
@@ -234,7 +234,7 @@ export default function ExpeditionHero({
                   className="mosaic-open-btn"
                   onClick={() => onOpenTourId(current.tourId)}
                 >
-                  {t("Открыть этот тур →", "View this tour →")}
+                  {t("Программа маршрута →", "Open itinerary →")}
                 </button>
               </div>
             </div>
@@ -256,18 +256,15 @@ export default function ExpeditionHero({
                 }
                 onClick={() => setActiveIdx(idx)}
               >
-                <img
-                  src={story.photo}
-                  alt={t(story.placeRu, story.placeEn)}
-                />
+                <img src={story.photo} alt={t(story.placeRu, story.placeEn)} />
                 <span>
                   {idx === 0
                     ? t("Чарын", "Charyn")
                     : idx === 1
-                      ? t("Друзья", "Friends")
+                      ? t("Шымбулак", "Shymbulak")
                       : idx === 2
-                        ? t("Снег", "Snow")
-                        : t("Небо", "Flight")}
+                        ? t("Зима", "Winter")
+                        : t("Авиатур", "Flight")}
                 </span>
               </button>
             ))}
@@ -279,10 +276,14 @@ export default function ExpeditionHero({
               className="mini-dest-card"
               onClick={() => onOpenTourId("express")}
             >
-              <img src="/photos/kaindy.webp" alt={t("Озеро Каинды", "Lake Kaindy")} loading="lazy" />
+              <img
+                src="/photos/kaindy.webp"
+                alt={t("Озеро Каинды", "Lake Kaindy")}
+                loading="lazy"
+              />
               <div>
-                <small>{t("Хит сезона", "Most popular")}</small>
-                <strong>{t("Кольсай и Каинды", "Kolsai & Kaindy")}</strong>
+                <small>{t("За 1 день · Выезд 06:00", "1-Day Express")}</small>
+                <strong>{t("Кольсай, Каинды и Чарын", "Kolsai, Kaindy & Charyn")}</strong>
               </div>
             </button>
             <button
@@ -296,34 +297,49 @@ export default function ExpeditionHero({
                 loading="lazy"
               />
               <div>
-                <small>{t("Без спешки · 2 дня", "Slow pace · 2 days")}</small>
-                <strong>{t("Ночь в юрте у гор", "Overnight in Saty")}</strong>
+                <small>{t("2 дня · С ночёвкой в Саты", "2 Days · Overnight")}</small>
+                <strong>{t("Озёра и ночь в юрте", "Lakes & Kazakh yurt")}</strong>
               </div>
             </button>
           </div>
         </div>
       </div>
 
-      <div className="wrap hero-pillars">
+      <div className="wrap hero-pillars" data-reveal style={{ "--delay": "140ms" }}>
         <div className="pillar-item">
-          <CarFront size={20} />
+          <CarFront size={19} />
           <div>
-            <strong>{t("Только ваша компания в 4×4", "Private 4×4 SUV")}</strong>
-            <span>{t("Без чужих людей и жёсткого графика", "No strangers, stop anytime")}</span>
+            <strong>{t("Индивидуальный внедорожник 4×4", "Private 4×4 SUV")}</strong>
+            <span>
+              {t(
+                "Только ваша семья или друзья — без посторонних",
+                "Exclusively for your group, stop anytime",
+              )}
+            </span>
           </div>
         </div>
         <div className="pillar-item">
-          <ShieldCheck size={20} />
+          <ShieldCheck size={19} />
           <div>
-            <strong>{t("Прозрачные цены до заявки", "Transparent guide prices")}</strong>
-            <span>{t("Ориентир стоимости и расчёт на человека", "Clear totals & per-guest split")}</span>
+            <strong>{t("Понятный расчёт до выезда", "Clear pricing upfront")}</strong>
+            <span>
+              {t(
+                "Ориентир прайса и пересчёт на каждого участника",
+                "Published guide rates & per-guest calculation",
+              )}
+            </span>
           </div>
         </div>
         <div className="pillar-item">
-          <MapPin size={20} />
+          <MapPin size={19} />
           <div>
-            <strong>{t("Встреча прямо у отеля", "Door-to-door pickup")}</strong>
-            <span>{t("Водитель-гид заберёт и вернёт в Алматы", "Hotel pickup & return in Almaty")}</span>
+            <strong>{t("Подача к вашему отелю в Алматы", "Hotel pickup in Almaty")}</strong>
+            <span>
+              {t(
+                "Забираем утром у входа и привозим обратно",
+                "Door-to-door pickup and return",
+              )}
+            </span>
           </div>
         </div>
       </div>
