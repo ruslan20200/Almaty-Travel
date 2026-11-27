@@ -1,73 +1,99 @@
 import React, { useState } from "react";
-import { ArrowDownRight, ArrowUpRight, MapPin, Compass } from "lucide-react";
-import { photos } from "./brand.jsx";
-
+import {
+  ArrowDownRight,
+  ArrowUpRight,
+  ChevronLeft,
+  ChevronRight,
+  MapPin,
+} from "lucide-react";
+import { photoLabel } from "./brand.jsx";
+import { t } from "./locale.js";
 export default function ExpeditionHero({ home, onMatch }) {
-  const [selected, setSelected] = useState(0);
+  const [index, setIndex] = useState(0);
   const frames = [
     ...new Set([
       home.photo,
-      "kaindy.webp",
+      "kolsai-sunset.webp",
+      "charyn-hiking-view.webp",
       "dune.jpg",
-      "charyn-river-panorama.webp",
     ]),
   ].slice(0, 3);
-  const current = frames[selected];
-  const suffix = "из Алматы";
+  const current = frames[index];
+  const suffix = t("из Алматы", "from Almaty");
   const split = home.title.endsWith(suffix);
+  function move(step) {
+    setIndex((i) => (i + step + frames.length) % frames.length);
+  }
   return (
-    <div className="expedition">
-      <div className="exp-copy">
-        <span className="exp-locator">
-          <i />
-          Алматинская область, Казахстан
-        </span>
+    <div className="cover">
+      <div className="cover-copy">
+        <div className="cover-place">
+          <MapPin size={16} />
+          {t("Казахстан · Алматинская область", "Kazakhstan · Almaty region")}
+        </div>
         <h1>
           {split ? (
             <>
-              {home.title.slice(0, -suffix.length).trim()} <span>{suffix}</span>
+              {home.title.slice(0, -suffix.length).trim()}
+              <em>{suffix}</em>
             </>
           ) : (
             home.title
           )}
         </h1>
         <p>{home.description}</p>
-        <div className="exp-actions">
-          <a href="#routes" className="exp-primary">
-            Найти маршрут <ArrowDownRight size={18} />
+        <div className="cover-actions">
+          <a href="#routes">
+            {t("Найти маршрут", "Explore tours")} <ArrowDownRight size={19} />
           </a>
-          <button className="exp-secondary" onClick={onMatch}>
-            Помочь с выбором <ArrowUpRight size={16} />
+          <button onClick={onMatch}>
+            {t("Помочь с выбором", "Help me choose")} <ArrowUpRight size={16} />
           </button>
         </div>
       </div>
-      <div className="exp-atlas">
-        <div className="exp-frame">
-          <img
-            key={current}
-            src={"/photos/" + current}
-            alt={photos[current]}
-            fetchPriority="high"
-          />
-          <Compass className="exp-compass" size={33} />
-          <span className="exp-pin">
-            <MapPin size={15} />
-            {photos[current]}
+      <figure className="cover-frame">
+        <img
+          key={current}
+          src={"/photos/" + current}
+          srcSet={
+            current === "charyn-shuttle-passenger.webp"
+              ? "/photos/charyn-shuttle-passenger-small.webp 480w, /photos/charyn-shuttle-passenger.webp 1200w"
+              : undefined
+          }
+          sizes="(max-width: 680px) 100vw, 53vw"
+          alt={
+            current === "charyn-shuttle-passenger.webp"
+              ? t(
+                  "Улыбающийся путешественник в открытой машине в Чарынском каньоне",
+                  "A smiling traveller in an open vehicle at Charyn Canyon",
+                )
+              : photoLabel(current)
+          }
+          fetchPriority="high"
+        />
+        <figcaption>
+          <span aria-live="polite">
+            <small>
+              {t("Из фотоальбома агентства", "From the agency’s album")}
+            </small>
+            {photoLabel(current)}
           </span>
-        </div>
-        <div className="exp-selector" aria-label="Фотографии мест">
-          {frames.map((photo, i) => (
+          <div className="frame-controls">
             <button
-              key={photo}
-              aria-pressed={selected === i}
-              onClick={() => setSelected(i)}
+              aria-label={t("Предыдущая фотография", "Previous photo")}
+              onClick={() => move(-1)}
             >
-              <img src={"/photos/" + photo} alt="" />
-              <span>{photos[photo]}</span>
+              <ChevronLeft />
             </button>
-          ))}
-        </div>
-      </div>
+            <button
+              aria-label={t("Следующая фотография", "Next photo")}
+              onClick={() => move(1)}
+            >
+              <ChevronRight />
+            </button>
+          </div>
+        </figcaption>
+      </figure>
     </div>
   );
 }

@@ -94,6 +94,15 @@ function Entry({ entry, token, reload }) {
             </label>
           </>
         )}
+        <details className="translations"><summary>Английский перевод</summary>
+          {[
+            ["title","Название на английском",140],
+            ["description","Описание на английском",1600],
+            ...(entry.id === "home" ? [] : [["places","Места на английском",180],["program","Программа на английском",4000]]),
+          ].map(([key,label,max]) => <label key={key}>{label}
+            <textarea maxLength={max} value={form.en?.[key] ?? ""} onChange={e => setForm({...form, en: {...form.en, [key]: e.target.value}})} />
+          </label>)}
+        </details>
         <button
           className="button"
           disabled={!edited}

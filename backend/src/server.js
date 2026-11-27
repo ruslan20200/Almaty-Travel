@@ -13,7 +13,7 @@ async function readPayload(req) {
   let bytes = 0;
   for await (const chunk of req) {
     bytes += chunk.length;
-    if (bytes > 16384) throw new Error("Слишком большой запрос");
+    if (bytes > 49152) throw new Error("Слишком большой запрос");
     chunks.push(chunk);
   }
   const body = JSON.parse(Buffer.concat(chunks).toString("utf8"));
@@ -162,6 +162,10 @@ export function startApi({
         } = data;
         if (
           ![
+            "charyn-shuttle-passenger.webp",
+            "charyn-hiking-view.webp",
+            "kolsai-sunset.webp",
+            "charyn-trip-yurt-interior.webp",
             "kaindy.webp",
             "charyn-river-panorama.webp",
             "charyn-valley-of-castles.webp",
@@ -175,6 +179,17 @@ export function startApi({
           description: description.trim(),
           photo,
         };
+        const english = data.en ?? current.en ?? {};
+        if (!english || typeof english !== "object" || Array.isArray(english))
+          return send(400, { error: "Проверь английский перевод" });
+        fields.en = {};
+        for (const [name, max] of Object.entries({ title: 140, description: 1600, places: 180, program: 4000 })) {
+          const value = english[name];
+          if (value == null || value === "") continue;
+          if (typeof value !== "string" || value.length > max)
+            return send(400, { error: "Проверь английский перевод" });
+          fields.en[name] = value.trim();
+        }
         if (current.id !== "home") {
           if (
             !Number.isInteger(days) ||

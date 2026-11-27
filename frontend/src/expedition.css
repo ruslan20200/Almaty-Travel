@@ -1,263 +1,289 @@
 :root {
-  --ink: #102c53;
-  --line: #d6e1ef;
-  --paper: #f1f6fc;
-  color: #111e32;
-  background: #f8faff;
+  --ink: #123d58;
+  --line: #ccd9dc;
+  --paper: #f3f5f0;
+  color: #162f3c;
+  background: #faf9f4;
 }
-.top {
-  background: #f8faff;
-  border-bottom: 1px solid #dce4ef;
-}
-.top-in,
 .wrap,
-.expedition {
-  width: min(1376px, calc(100% - 7.5vw));
+.top-in {
+  width: min(1400px, 91%);
   margin-inline: auto;
 }
+.top {
+  background: #faf9f4;
+}
 .top-in {
-  height: 74px;
+  height: 76px;
 }
 .top .nav-cta,
-.exp-primary {
-  background: #1456df;
+.pills button[aria-pressed="true"] {
+  background: var(--ink);
   color: white;
+  border-color: var(--ink);
+}
+.lang {
+  min-height: 44px;
   border: 0;
+  background: transparent;
 }
-.brand {
-  letter-spacing: -1.3px;
-}
-.top .nav-cta:hover,
-.exp-primary:hover {
-  background: #1047b9;
-}
-.top nav a {
-  font-weight: 520;
-}
-.expedition {
+.cover {
   display: grid;
-  grid-template-columns: minmax(0, 0.91fr) minmax(0, 1.09fr);
-  align-items: center;
-  gap: clamp(24px, 4vw, 72px);
-  padding-block: clamp(32px, 4vw, 66px);
+  grid-template-columns: 47fr 53fr;
+  min-height: clamp(480px, 65svh, 745px);
+  background: #103342;
+  color: #fff;
 }
-.exp-copy {
-  padding: 16px 0;
-  animation: arrive 0.6s ease-out both;
-}
-.exp-locator {
+.cover-copy {
+  min-width: 0;
+  overflow-wrap: break-word;
+  position: relative;
+  isolation: isolate;
   display: flex;
+  flex-direction: column;
+  align-items: start;
+  justify-content: center;
+  padding: clamp(32px, 4.5vw, 84px);
+}
+.cover-copy::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    linear-gradient(0deg, #092e3ce3, #0d3643b8),
+    url("/photos/charyn-river-panorama.webp") 55% 45% / cover;
+}
+.cover-place {
+  display: flex;
+  gap: 8px;
   align-items: center;
-  gap: 10px;
-  text-transform: uppercase;
-  letter-spacing: 0.12em;
-  font:
-    600 11px/1.5 "Inter Variable",
-    sans-serif;
-  color: #425875;
+  color: #e1ede8;
+  font-size: 13px;
+  letter-spacing: 0.025em;
 }
-.exp-locator i {
-  width: 21px;
-  height: 3px;
-  background: #2567ed;
-}
-.exp-copy h1 {
-  font-size: clamp(59px, 6.1vw, 100px);
-  font-weight: 700;
-  letter-spacing: -0.079em;
+.cover h1 {
+  margin: clamp(30px, 3.6vw, 62px) 0 22px;
+  font-size: clamp(64px, 6.45vw, 110px);
   line-height: 0.99;
-  margin: 28px 0 22px;
-  text-wrap: balance;
+  letter-spacing: -0.075em;
+  font-weight: 620;
 }
-.exp-copy h1 span {
+.cover h1 em {
   display: block;
-  color: #165bdd;
+  color: #ffe3a2;
+  font:
+    italic 600 1.13em/0.98 "Cormorant Garamond",
+    Georgia,
+    serif;
+  letter-spacing: -0.048em;
 }
-.exp-copy p {
-  color: #4d6075;
-  max-width: 460px;
-  font-size: clamp(17px, 1.4vw, 21px);
+.cover-copy p {
+  max-width: 37ch;
+  line-height: 1.55;
+  font-size: clamp(15px, 1.18vw, 20px);
+  color: #eff5f2;
 }
-.exp-actions {
+.cover-actions,
+.frame-controls {
   display: flex;
-  gap: 15px;
+  gap: 10px;
   align-items: center;
-  margin-top: 30px;
+}
+.cover-actions {
+  margin-top: 28px;
+  gap: 18px;
   flex-wrap: wrap;
 }
-.exp-primary,
-.exp-secondary {
-  min-height: 48px;
-  padding: 12px 19px;
-  border-radius: 10px;
+.cover-actions a,
+.cover-actions button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 12px;
-  font-weight: 640;
+  min-height: 48px;
+  gap: 9px;
   font-size: 14px;
+  font-weight: 650;
 }
-.exp-secondary {
-  background: none;
-  color: #203f68;
+.cover-actions a {
+  border-radius: 32px;
+  padding: 0 21px;
+  background: #ffe3a2;
+  color: #193640;
+}
+.cover-actions button {
   border: 0;
-  padding-inline: 0;
+  background: none;
+  padding: 0;
+  color: white;
 }
-.exp-frame {
-  height: clamp(310px, 30vw, 470px);
+.cover-actions button:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.cover-frame {
   position: relative;
+  margin: 0;
   overflow: hidden;
-  border-radius: 21px;
-  background: #dce8ee;
+  isolation: isolate;
+  background: #846d57;
 }
-.exp-frame > img {
+.cover-frame > img {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
-  animation: photoIn 0.55s ease-out both;
+  object-position: 47% 45%;
+  animation: frame-in 0.55s ease-out both;
 }
-.exp-frame:after {
-  content: "";
+.cover-frame figcaption {
   position: absolute;
-  inset: 55% 0 0;
-  background: linear-gradient(transparent, #071e2b99);
-  pointer-events: none;
-}
-.exp-compass {
-  position: absolute;
-  right: 18px;
-  top: 18px;
-  color: white;
-  filter: drop-shadow(0 1px 2px #233);
-}
-.exp-pin {
-  position: absolute;
-  z-index: 1;
-  bottom: 20px;
-  left: 20px;
-  color: white;
+  inset: auto 0 0;
   display: flex;
-  gap: 7px;
-  align-items: center;
-  font-size: 15px;
-  font-weight: 580;
+  justify-content: space-between;
+  align-items: end;
+  gap: 12px;
+  padding: 65px clamp(16px, 2.5vw, 44px) 27px;
+  background: linear-gradient(transparent, #11232abf);
+  font-size: clamp(19px, 2vw, 32px);
+  line-height: 1.15;
+  letter-spacing: -0.03em;
+  font-weight: 550;
 }
-.exp-selector {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 8px;
-  margin-top: 10px;
-}
-.exp-selector button {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  text-align: left;
-  background: transparent;
-  border: 1px solid #d7e2ed;
-  border-radius: 9px;
-  padding: 5px;
-  color: #41566e;
+.cover-frame small {
+  display: block;
+  color: white;
+  margin-bottom: 6px;
   font-size: 12px;
-  min-height: 48px;
+  letter-spacing: 0.02em;
+  font-weight: 500;
 }
-.exp-selector button[aria-pressed="true"] {
-  border-color: #6291eb;
-  background: #e9f0ff;
-  color: #123a77;
+.frame-controls button {
+  display: grid;
+  place-items: center;
+  background: #132e3b8a;
+  color: white;
+  border: 1px solid #ffffffb0;
+  border-radius: 50%;
+  width: 44px;
+  height: 44px;
 }
-.exp-selector img {
-  height: 35px;
-  width: 45px;
+.frame-controls button:hover {
+  background: #123645;
+}
+.cover-copy > * {
+  animation: copy-in 0.55s ease-out both;
+}
+.facts {
+  min-height: 72px;
+  background: #f4f2e9;
+  border-bottom: 1px solid #dfdfcf;
+}
+.facts svg {
+  color: #3b6871;
+}
+.routes {
+  padding-block: clamp(50px, 5.8vw, 100px);
+}
+.cards {
+  gap: clamp(14px, 1.8vw, 30px);
+}
+.trip-image,
+.agency-photo,
+.agency-photo > img {
+  border-radius: 5px;
+}
+.trip-info {
+  border-bottom: 1px solid var(--line);
+  padding-block: 17px 21px;
+}
+.trip-info > svg {
+  width: 19px;
+}
+.trip-info p {
+  margin-top: 10px;
+  font-size: 14px;
+  line-height: 1.55;
+  color: #4d6167;
+}
+.agency {
+  padding-block: 60px;
+}
+.guest-snapshot {
+  width: 40%;
+}
+.planning {
+  display: grid;
+  grid-template-columns: 0.82fr 1.18fr;
+  gap: clamp(30px, 6vw, 105px);
+  align-items: center;
+  padding-block: 54px 80px;
+  border-top: 1px solid var(--line);
+}
+.planning figure {
+  margin: 0;
+  aspect-ratio: 1.4;
+}
+.planning img {
+  display: block;
+  width: 100%;
+  height: 100%;
   object-fit: cover;
   border-radius: 5px;
 }
-.facts {
-  min-height: 64px;
-  background: #e7f0fa;
-  border-block: 1px solid #d4e2f1;
-  color: #244468;
+.planning h2 {
+  margin-bottom: 20px;
 }
-.facts svg {
-  color: #245bd3;
+.planning details {
+  border-bottom: 1px solid var(--line);
 }
-.routes {
-  padding-block: 48px;
+.planning summary {
+  cursor: pointer;
+  list-style: none;
+  padding: 16px 0;
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-weight: 600;
 }
-.section-top h2,
-.agency h2 {
-  font-weight: 670;
-  color: #132843;
+.planning summary::-webkit-details-marker {
+  display: none;
 }
-.cards {
-  gap: 16px;
+.planning details[open] summary span {
+  transform: rotate(45deg);
 }
-.trip-card {
-  overflow: hidden;
-  border: 1px solid #dce5f0;
-  border-radius: 15px;
-  background: white;
+.planning details p {
+  margin-bottom: 16px;
+  max-width: 60ch;
+  color: #445c62;
 }
-.trip-image {
-  border-radius: 0;
-  aspect-ratio: 1.5;
-}
-.trip-info {
-  padding: 17px;
-}
-.trip-info h3 {
-  color: #152b47;
-}
-.trip-card:hover {
-  box-shadow: 0 10px 28px #16345a12;
-}
-.pills button[aria-pressed="true"],
-.button:not(.outline) {
-  background: #164fbf;
-}
-.filters .link {
-  color: #174aa6;
-}
-.agency {
-  border-color: #cfddec;
-}
-.footergrid,
-.bottom {
-  color: #deebfb;
+.planning .link {
+  margin-top: 14px;
 }
 footer {
-  background: #142c4b;
+  background: #132f3f;
+  color: #eef4f2;
 }
-.bottom {
-  border-color: #39506a;
-}
-footer .brand {
-  color: white;
+footer .bottom {
+  color: #e3ede7;
+  border-color: #647983;
 }
 footer .brand img {
   border-radius: 9px;
+  background: white;
 }
-.panel {
-  background: #edf3fc;
+@keyframes frame-in {
+  from {
+    opacity: 0.75;
+    transform: scale(1.025);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
 }
-.trip-card,
-.exp-selector button,
-.exp-primary {
-  transition:
-    box-shadow 0.2s,
-    transform 0.2s,
-    background 0.2s;
-}
-.exp-primary:hover {
-  transform: translateY(-2px);
-}
-dialog[open] {
-  animation: arrive 0.23s ease-out;
-}
-.exp-actions button:hover {
-  text-decoration: underline;
-}
-@keyframes arrive {
+@keyframes copy-in {
   from {
     opacity: 0;
     transform: translateY(9px);
@@ -267,107 +293,81 @@ dialog[open] {
     transform: none;
   }
 }
-@keyframes photoIn {
-  from {
-    opacity: 0.7;
-    transform: scale(1.045);
+@media (max-width: 900px) and (min-width: 681px) {
+  .cover {
+    grid-template-columns: 1fr 1fr;
   }
-  to {
-    opacity: 1;
-    transform: none;
+  .cover h1 {
+    font-size: clamp(50px, 6.5vw, 64px);
   }
-}
-@media (min-width: 681px) and (max-width: 940px) {
-  .exp-copy h1 {
-    font-size: clamp(48px, 6vw, 68px);
-  }
-  .exp-selector button {
-    font-size: 11px;
-    gap: 4px;
-  }
-  .exp-selector img {
-    width: 32px;
-  }
-  .exp-actions {
-    gap: 8px;
-  }
-  .exp-frame {
-    height: 325px;
+  .cover-actions {
+    gap: 5px 14px;
   }
 }
 @media (max-width: 680px) {
-  .top-in {
-    height: 65px;
-  }
-  .expedition,
   .wrap,
   .top-in {
     width: calc(100% - 36px);
   }
-  .expedition {
+  .top-in {
+    height: 62px;
+  }
+  .cover {
     grid-template-columns: 1fr;
-    gap: 20px;
-    padding-block: 27px 19px;
   }
-  .exp-copy {
-    padding: 0;
+  .cover-frame {
+    order: -1;
+    height: clamp(225px, 64vw, 370px);
   }
-  .exp-copy h1 {
-    font-size: clamp(50px, 11.9vw, 75px);
-    margin: 16px 0 13px;
+  .cover-frame > img {
+    object-position: center 37%;
   }
-  .exp-actions {
-    margin-top: 18px;
-    gap: 12px;
+  .cover-frame figcaption {
+    padding: 33px 18px 14px;
+    font-size: 19px;
   }
-  .exp-primary,
-  .exp-secondary {
+  .cover-frame small {
+    font-size: 10px;
+    margin-bottom: 4px;
+  }
+  .frame-controls {
+    gap: 6px;
+  }
+  .cover-copy {
+    padding: 26px 20px 30px;
+  }
+  .cover h1 {
+    font-size: clamp(46px, 11vw, 68px);
+    margin: 15px 0 12px;
+  }
+  .cover h1 em {
+    display: block;
+  }
+  .cover-place {
+    font-size: 11px;
+  }
+  .cover-actions {
+    margin-top: 15px;
+    gap: 8px 14px;
+  }
+  .cover-actions a,
+  .cover-actions button {
     font-size: 13px;
   }
-  .exp-frame {
-    height: clamp(190px, 51vw, 320px);
-    border-radius: 14px;
+  .agency,
+  .planning {
+    padding-block: 36px;
   }
-  .exp-selector {
-    gap: 5px;
+  .planning {
+    grid-template-columns: 1fr;
+    gap: 22px;
   }
-  .exp-selector button {
-    font-size: 10px;
-    gap: 5px;
-    padding: 3px;
-  }
-  .exp-selector img {
-    width: 29px;
-    height: 29px;
-  }
-  .exp-locator {
-    font-size: 10px;
-  }
-  .facts {
-    min-height: 72px;
-  }
-  .routes {
-    padding-block: 34px;
-  }
-  .trip-info {
-    padding: 15px;
-  }
-  .exp-copy p {
-    font-size: 16px;
-  }
-  .exp-pin {
-    bottom: 13px;
-    left: 13px;
-  }
-  .exp-compass {
-    width: 25px;
-  }
-  .exp-selector button,
-  .photo-controls button {
-    min-height: 44px;
+  .planning figure {
+    aspect-ratio: 1.95;
   }
 }
 @media (prefers-reduced-motion: reduce) {
+  .cover *,
   ::view-transition-group(*),
   ::view-transition-old(*),
   ::view-transition-new(*) {

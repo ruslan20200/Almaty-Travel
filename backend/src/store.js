@@ -22,9 +22,13 @@ export function openStore(filename) {
   const insert = db.prepare(
     "INSERT OR IGNORE INTO content(id, position, draft, published) VALUES (?, ?, ?, ?)",
   );
+  const upgrade = db.prepare(
+    "UPDATE content SET draft=?, published=?, version=version+1 WHERE id=? AND version=1 AND draft=published AND json_type(draft, '$.en') IS NULL",
+  );
   seed.forEach(({ id, ...fields }, position) => {
     const value = JSON.stringify(fields);
     insert.run(id, position, value, value);
+    upgrade.run(value, value, id);
   });
   const defaults = Object.fromEntries(
     seed.map(({ id, ...fields }) => [id, fields]),
@@ -39,6 +43,7 @@ export function openStore(filename) {
         .map((row) => ({
           id: row.id,
           ...defaults[row.id],
+          en: undefined,
           ...JSON.parse(row.published),
         }));
     },

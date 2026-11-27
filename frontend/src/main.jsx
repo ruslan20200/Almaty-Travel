@@ -1,3 +1,5 @@
+import { t as tr, useLanguage, localize } from "./locale.js";
+import Planning from "./Planning.jsx";
 import develop from "./vendor/taste/moment.js";
 import * as motion from "./vendor/taste/lib.js";
 import "./vendor/taste/moment.css";
@@ -20,7 +22,7 @@ import {
   Mail,
   MessageCircle,
 } from "lucide-react";
-import { Header, Logo, photos, duration } from "./brand.jsx";
+import { Header, Logo, photoLabel, duration } from "./brand.jsx";
 import { request } from "./api.js";
 import TripDialog from "./TripDialog.jsx";
 import Editor from "./Editor.jsx";
@@ -28,6 +30,7 @@ import { watchSections, log, allowed } from "./tracking.js";
 import "@fontsource-variable/inter";
 
 import "@fontsource/cormorant-garamond/cyrillic-600-italic.css";
+import "@fontsource/cormorant-garamond/latin-600-italic.css";
 import "./site.css";
 
 import ExpeditionHero from "./ExpeditionHero.jsx";
@@ -57,27 +60,36 @@ function Agency() {
         <img
           src="/photos/charyn-group-overlook.webp"
           loading="lazy"
-          alt="Группа путешественников на смотровой площадке Чарынского каньона"
+          alt={tr(
+            "Группа путешественников на смотровой площадке Чарынского каньона",
+            "A group of travellers at a Charyn Canyon viewpoint",
+          )}
         />
         <div className="guest-snapshot">
           <img
             src="/photos/guests.webp"
-            alt="Улыбающиеся гости на Шымбулаке"
+            alt={tr(
+              "Улыбающиеся гости на Шымбулаке",
+              "Guests smiling at Shymbulak",
+            )}
             loading="lazy"
           />
         </div>
       </div>
       <div>
         <span className="eyeline">Kazakhstan Travel Agency</span>
-        <h2>В дороге с 2011 года</h2>
+        <h2>{tr("В дороге с 2011 года", "On the road since 2011")}</h2>
         <p>
-          Гид встречает вас у отеля в Алматы. В машине — только ваша компания.
-          Можно заранее обсудить, сколько пройти пешком и где остановиться
-          подольше.
+          {tr(
+            "Гид встречает вас у отеля в Алматы. В машине — только ваша компания. Можно заранее обсудить, сколько пройти пешком и где остановиться подольше.",
+            "Your guide meets you at your hotel in Almaty. The vehicle is just for your group. Before you leave, discuss how far you want to walk and where you would like to linger.",
+          )}
         </p>
         <p>
-          В ноябре гости из Германии выбрали пешие прогулки, и агентство
-          построило поездку вокруг хайкинга.
+          {tr(
+            "В ноябре гости из Германии выбрали пешие прогулки, и агентство построило поездку вокруг хайкинга.",
+            "When guests from Germany asked for more time on foot in November, the agency planned their trip around hiking.",
+          )}
         </p>
         <a
           className="link"
@@ -85,7 +97,7 @@ function Agency() {
           target="_blank"
           rel="noreferrer"
         >
-          История поездки <ArrowUpRight size={16} />
+          {tr("История поездки", "Read their story")} <ArrowUpRight size={16} />
         </a>
         <a
           className="link"
@@ -93,11 +105,11 @@ function Agency() {
           target="_blank"
           rel="noreferrer"
         >
-          Отзывы гостей <ArrowUpRight size={16} />
+          {tr("Отзывы гостей", "Guest reviews")} <ArrowUpRight size={16} />
         </a>
         <p>
           <a className="outline" href="#routes">
-            Выбрать маршрут <ArrowRight size={16} />
+            {tr("Выбрать маршрут", "Choose a route")} <ArrowRight size={16} />
           </a>
         </p>
       </div>
@@ -105,6 +117,7 @@ function Agency() {
   );
 }
 function Site() {
+  useLanguage();
   const [items, setItems] = useState(null),
     [error, setError] = useState(""),
     [days, setDays] = useState(0),
@@ -121,43 +134,47 @@ function Site() {
     if (kind === "detail") log("tour_view", "detail", tour.id);
     if (kind === "compare") log("compare", "compare");
   }
-  const home = items?.find((t) => t.id === "home"),
-    tours = items?.filter((t) => t.id !== "home") || [];
+  const home = localize(items?.find((t) => t.id === "home")),
+    tours = items?.filter((t) => t.id !== "home").map(localize) || [];
   return (
     <>
       <a className="skip" href="#routes">
-        К маршрутам
+        {tr("К маршрутам", "Skip to tours")}
       </a>
       <Header />
       {error ? (
         <p role="alert">
-          {error} <button onClick={() => location.reload()}>Повторить</button>
+          {error}{" "}
+          <button onClick={() => location.reload()}>
+            {tr("Повторить", "Try again")}
+          </button>
         </p>
       ) : !items ? (
-        <p>Загружаем маршруты…</p>
+        <p>{tr("Загружаем маршруты…", "Loading tours…")}</p>
       ) : (
         <main>
           <section className="intro" data-section="home">
             <ExpeditionHero home={home} onMatch={() => open("match")} />
             <div className="facts">
               <div>
-                <CarFront /> Свой внедорожник 4×4
+                <CarFront /> {tr("Свой внедорожник 4×4", "Private 4×4 vehicle")}
               </div>
               <div>
-                <Compass /> Личный гид-водитель
+                <Compass /> {tr("Личный гид-водитель", "Personal guide-driver")}
               </div>
               <div>
-                <MapPin /> Выезд из вашего отеля
+                <MapPin /> {tr("Выезд из вашего отеля", "Hotel pickup")}
               </div>
             </div>
           </section>
           <section id="routes" data-section="routes" className="routes wrap">
             <div className="section-top">
               <div>
-                <h2>Маршруты из Алматы</h2>
+                <h2>{tr("Маршруты из Алматы", "Tours from Almaty")}</h2>
               </div>
               <button className="outline" onClick={() => open("compare")}>
-                <SlidersHorizontal size={16} /> Сравнить туры
+                <SlidersHorizontal size={16} />{" "}
+                {tr("Сравнить туры", "Compare tours")}
               </button>
             </div>
             <div className="filters">
@@ -171,12 +188,13 @@ function Site() {
                     aria-pressed={days === n}
                     onClick={() => switchDays(() => setDays(n))}
                   >
-                    {n ? duration(n) : "Все маршруты"}
+                    {n ? duration(n) : tr("Все маршруты", "All tours")}
                   </button>
                 ))}
               </div>
               <button className="link" onClick={() => open("match")}>
-                <Sparkles size={16} /> Подбор по пожеланиям
+                <Sparkles size={16} />{" "}
+                {tr("Подбор по пожеланиям", "Find a tour for me")}
               </button>
             </div>
             <div className="cards">
@@ -192,7 +210,7 @@ function Site() {
                     <div className="trip-image">
                       <img
                         src={"/photos/" + t.photo}
-                        alt={photos[t.photo]}
+                        alt={photoLabel(t.photo)}
                         loading="lazy"
                       />
                       <span>
@@ -203,6 +221,7 @@ function Site() {
                       <div>
                         <small>{t.places}</small>
                         <h3>{t.title}</h3>
+                        <p>{t.description}</p>
                       </div>
                       <ArrowUpRight size={22} />
                     </div>
@@ -212,6 +231,7 @@ function Site() {
           </section>
           <div className="wrap">
             <Agency />
+            <Planning />
           </div>
         </main>
       )}
@@ -219,10 +239,15 @@ function Site() {
         <div className="wrap footergrid">
           <div>
             <Logo />
-            <p>Частные путешествия по Казахстану</p>
+            <p>
+              {tr(
+                "Частные путешествия по Казахстану",
+                "Private journeys across Kazakhstan",
+              )}
+            </p>
           </div>
           <div>
-            <h3>Связаться с агентством</h3>
+            <h3>{tr("Связаться с агентством", "Contact the agency")}</h3>
             <a href="https://wa.me/77775259885">
               <MessageCircle size={16} /> +7 777 525 98 85
             </a>
@@ -231,18 +256,25 @@ function Site() {
             </a>
           </div>
           <div>
-            <h3>Информация</h3>
+            <h3>{tr("Информация", "Information")}</h3>
             <a href="https://www.instagram.com/kazakhstan_travel/">
               Instagram ↗
             </a>
             <a href="https://www.almaty-travel.kz/ru/offer/">
-              Условия бронирования ↗
+              {tr("Условия бронирования ↗", "Booking terms (RU) ↗")}
             </a>
-            <a href="/editor">Кабинет агентства</a>
+            <a href="/editor">
+              {tr("Кабинет агентства", "Agency staff access")}
+            </a>
           </div>
         </div>
         <div className="wrap bottom">
-          <small>Фотографии · Kazakhstan Travel Agency</small>
+          <small>
+            {tr(
+              "Фотографии · Kazakhstan Travel Agency",
+              "Photography · Kazakhstan Travel Agency",
+            )}
+          </small>
           <label>
             <input
               type="checkbox"
@@ -255,7 +287,10 @@ function Site() {
                 else sessionStorage.removeItem("visit");
               }}
             />{" "}
-            Разрешить анонимную статистику этой вкладки
+            {tr(
+              "Разрешить анонимную статистику этой вкладки",
+              "Allow anonymous analytics in this tab",
+            )}
           </label>
         </div>
       </footer>

@@ -12,11 +12,17 @@ export async function initialize(client) {
     const seed = JSON.parse(
       readFileSync(new URL("./seed.json", import.meta.url), "utf8"),
     );
-    for (const [i, { id, ...body }] of seed.entries())
+    for (const [i, { id, ...body }] of seed.entries()) {
       await client.query(
         "INSERT INTO almaty_travel.content(id,position,draft,published) VALUES ($1,$2,$3,$3) ON CONFLICT(id) DO NOTHING",
         [id, i, body],
       );
+      // Upgrade only untouched records from the original single-language catalogue.
+      await client.query(
+        "UPDATE almaty_travel.content SET draft=$2, published=$2, version=version+1 WHERE id=$1 AND version=1 AND draft=published AND NOT (draft ? 'en')",
+        [id, body],
+      );
+    }
     await client.query("COMMIT");
   } catch (e) {
     await client.query("ROLLBACK");
@@ -176,9 +182,13 @@ export function repositories(pool) {
 }
 export async function connectDatabase(connectionString) {
   const { Pool } = await import("pg");
+  const host = new URL(connectionString).hostname;
+  const ca = /\.supabase\.(com|co)$/.test(host)
+    ? readFileSync(new URL("../certs/prod-ca-2021.crt", import.meta.url), "utf8")
+    : undefined;
   const pool = new Pool({
     connectionString,
-    ssl: { rejectUnauthorized: true },
+    ssl: { rejectUnauthorized: true, ca },
     max: 4,
     connectionTimeoutMillis: 12000,
   });
