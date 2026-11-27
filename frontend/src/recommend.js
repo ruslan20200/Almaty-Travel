@@ -54,14 +54,22 @@ export function recommend(query, tours) {
   const days = query
     .toLowerCase()
     .match(
-      /(?:^|\s)(1|2|3|4|one|two|three|four|один|одного|два|двух|три|четыре)\s*(?:день|дня|дней|days?\b)/,
+      /(?:^|\s)([1-9]|one|two|three|four|six|шесть|один|одного|два|двух|три|четыре)\s*(?:день|дня|дней|days?\b)/,
     );
   const limit = days
     ? Number(days[1]) ||
-      { one: 1, two: 2, three: 3, four: 4, один: 1, одного: 1, два: 2, двух: 2, три: 3, четыре: 4 }[days[1]]
+      { six:6, шесть:6, one: 1, two: 2, three: 3, four: 4, один: 1, одного: 1, два: 2, двух: 2, три: 3, четыре: 4 }[days[1]]
     : null;
   const pool = tours.filter((t) => !limit || t.days === limit);
   if (!pool.length) return null;
+  const ignored = new Set(["хочу","дней","тура","день","озера","два","хотим","days","want","with","tour","from","three","four","have"]);
+  const words = (query.toLowerCase().replaceAll("ё","е").match(/[а-яa-z]{4,}/g)||[]).filter(w=>!ignored.has(w));
+  const ranked = pool.map(t => {
+    const title = (t.title+" "+t.places).toLowerCase().replaceAll("ё","е");
+    const score = words.filter(w=>title.includes(w.slice(0, Math.max(4,w.length-1)))).length;
+    return {t,score};
+  }).sort((a,b)=>b.score-a.score);
+  if (ranked[0]?.score && ranked[0].score > (ranked[1]?.score || 0)) return ranked[0].t;
   const tokens = features(query).filter((w) => vocab.has(w));
   if (tokens.length < 2 && !limit) return null;
   const score = (t) => {

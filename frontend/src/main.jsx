@@ -1,3 +1,5 @@
+import TravelLibrary from "./TravelLibrary.jsx";
+import { priceLabel, categoryName, matchesQuery } from "./offer.js";
 import { t as tr, useLanguage, localize } from "./locale.js";
 import Planning from "./Planning.jsx";
 import develop from "./vendor/taste/moment.js";
@@ -126,8 +128,17 @@ function Site() {
     if (kind === "detail") log("tour_view", "detail", tour.id);
     if (kind === "compare") log("compare", "compare");
   }
+  const [query, setQuery] = useState("");
+  const [category, setCategory] = useState("");
+  const [limit, setLimit] = useState(6);
   const home = localize(items?.find((t) => t.id === "home")),
     tours = items?.filter((t) => t.id !== "home").map(localize) || [];
+  const filtered = tours.filter(
+    (t) =>
+      (!days || t.days === days) &&
+      (!category || (t.listing?.category || "tour") === category) &&
+      matchesQuery(t, query),
+  );
   return (
     <>
       <a className="skip" href="#routes">
@@ -165,16 +176,58 @@ function Site() {
                 <div>
                   <h2>{tr("Маршруты из Алматы", "Tours from Almaty")}</h2>
                 </div>
-                <button className="outline" onClick={() => open("compare")}>
+                <button
+                  className="outline"
+                  onClick={() => open("compare")}
+                  disabled={!filtered.length}
+                >
                   <SlidersHorizontal size={16} />{" "}
                   {tr("Сравнить туры", "Compare tours")}
                 </button>
               </div>
               <div className="filters">
+                <label className="catalogue-field">
+                  {tr("Найти место или маршрут", "Find a place or tour")}
+                  <input
+                    type="search"
+                    placeholder={tr("Например, Кольсай", "For example, Kolsai")}
+                    value={query}
+                    onChange={(e) => {
+                      setQuery(e.target.value);
+                      setLimit(6);
+                    }}
+                  />
+                </label>
+                <label className="catalogue-field">
+                  {tr("Вид поездки", "Experience type")}
+                  <select
+                    value={category}
+                    onChange={(e) => {
+                      setCategory(e.target.value);
+                      setLimit(6);
+                    }}
+                  >
+                    <option value="">
+                      {tr("Все направления", "All experiences")}
+                    </option>
+                    {Array.from(
+                      new Set(tours.map((t) => t.listing?.category || "tour")),
+                    ).map((key) => (
+                      <option key={key} value={key}>
+                        {categoryName(key)}
+                      </option>
+                    ))}
+                  </select>
+                </label>
                 <div className="pills">
                   {[
                     0,
-                    ...new Set(tours.map((t) => t.days).sort((a, b) => a - b)),
+                    ...new Set(
+                      tours
+                        .map((t) => t.days)
+                        .filter(Boolean)
+                        .sort((a, b) => a - b),
+                    ),
                   ].map((n) => (
                     <button
                       key={n}
@@ -187,7 +240,10 @@ function Site() {
                             behavior: "instant",
                           });
                         }
-                        switchDays(() => setDays(n));
+                        switchDays(() => {
+                          setDays(n);
+                          setLimit(6);
+                        });
                       }}
                     >
                       {n ? duration(n) : tr("Все маршруты", "All tours")}
@@ -201,40 +257,65 @@ function Site() {
               </div>
             </div>
             <div className="cards">
-              {tours
-                .filter((t) => !days || t.days === days)
-                .map((t) => (
-                  <button
-                    key={t.id}
-                    className="trip-card"
-                    style={{ viewTransitionName: "card-" + t.id }}
-                    onClick={() => open("detail", t)}
-                  >
-                    <div className="trip-image">
-                      <img
-                        src={"/photos/" + t.photo}
-                        alt={photoLabel(t.photo)}
-                        loading="lazy"
-                      />
-                      <span>
-                        <CalendarDays size={14} /> {duration(t.days)}
-                      </span>
+              <p role="status" className="catalogue-count">
+                {tr("Найдено вариантов", "Matching experiences")} ·{" "}
+                {filtered.length}
+              </p>
+              {filtered.slice(0, limit).map((t) => (
+                <button
+                  key={t.id}
+                  className="trip-card"
+                  style={{ viewTransitionName: "card-" + t.id }}
+                  onClick={() => open("detail", t)}
+                >
+                  <div className="trip-image">
+                    <img
+                      src={"/photos/" + t.photo}
+                      alt={photoLabel(t.photo)}
+                      loading="lazy"
+                    />
+                    <span>
+                      <CalendarDays size={14} /> {duration(t.days)}
+                    </span>
+                  </div>
+                  <div className="trip-info">
+                    <div>
+                      <small>{t.places}</small>
+                      <h3>{t.title}</h3>
+                      <p>{t.description}</p>
+                      <strong className="offer-price">{priceLabel(t)}</strong>
                     </div>
-                    <div className="trip-info">
-                      <div>
-                        <small>{t.places}</small>
-                        <h3>{t.title}</h3>
-                        <p>{t.description}</p>
-                      </div>
-                      <ArrowUpRight size={22} />
-                    </div>
-                  </button>
-                ))}
+                    <ArrowUpRight size={22} />
+                  </div>
+                </button>
+              ))}
+              {filtered.length > limit && (
+                <button
+                  className="outline more-offers"
+                  onClick={() => setLimit(limit + 6)}
+                >
+                  {tr("Показать ещё", "Show more")}
+                </button>
+              )}
+              {!filtered.length && (
+                <button
+                  className="link"
+                  onClick={() => {
+                    setQuery("");
+                    setCategory("");
+                    setDays(0);
+                    setLimit(6);
+                  }}
+                >
+                  {tr("Сбросить фильтры", "Reset filters")}
+                </button>
+              )}
             </div>
           </section>
           <div className="wrap">
             <Agency />
             <Planning />
+            <TravelLibrary />
           </div>
         </main>
       )}
@@ -265,6 +346,9 @@ function Site() {
             </a>
             <a href="https://www.almaty-travel.kz/ru/offer/">
               {tr("Условия бронирования ↗", "Booking terms (RU) ↗")}
+            </a>
+            <a href="#travel-guide">
+              {tr("Путеводитель и фотоальбомы", "Travel guide and albums")}
             </a>
             <a href="/editor">
               {tr("Кабинет агентства", "Agency staff access")}
@@ -300,7 +384,7 @@ function Site() {
       {view && (
         <TripDialog
           view={view}
-          tours={tours}
+          tours={view.kind === "compare" ? filtered : tours}
           open={open}
           close={() => setView(null)}
         />

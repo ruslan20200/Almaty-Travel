@@ -385,3 +385,87 @@ footer .brand img {
     animation: none !important;
   }
 }
+
+.catalogue-field {
+  display: grid;
+  gap: 5px;
+  font-size: 14px;
+  color: var(--ink);
+  width: 100%;
+}
+.catalogue-field input,
+.catalogue-field select {
+  width: 100%;
+  min-height: 44px;
+}
+.catalogue-count {
+  font-size: 14px;
+  margin-bottom: 12px;
+  color: #44564c;
+}
+.offer-price {
+  display: block;
+  margin-top: 12px;
+  font-size: 14px;
+}
+.more-offers {
+  justify-self: start;
+  margin-top: 20px;
+}
+.kind-directory {
+  padding-block: 36px;
+}
+.kind-directory details {
+  border-bottom: 1px solid var(--line);
+  padding: 14px 0;
+}
+.kind-directory summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+.album-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  margin-top: 14px;
+}
+.album-links a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.route-index {
+  max-height: calc(100svh - 55px);
+  overflow: auto;
+}
+@media (max-width: 680px) {
+  .route-index {
+    max-height: none;
+    overflow: visible;
+  }
+}
+
+.archive-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(145px, 100%), 1fr));
+  gap: 10px;
+  margin: 15px 0;
+}
+.archive-grid img {
+  width: 100%;
+  aspect-ratio: 1.45;
+  object-fit: cover;
+  display: block;
+}
+.kind-directory .catalogue-field {
+  margin-block: 16px;
+  max-width: 360px;
+}
+.kind-directory details > p {
+  margin-top: 10px;
+}
+.kind-directory .outline {
+  margin-right: 14px;
+}
+.kind-directory {
+  border-top: 1px solid var(--line);
+}

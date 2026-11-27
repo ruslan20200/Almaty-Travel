@@ -11,7 +11,7 @@ export async function request(url, { key, method = "GET", data } = {}) {
   const result = await response.json();
   if (!response.ok) {
     const english = response.status === 400 && url === "inquiry"
-      ? "Check your travel date, tour and group size."
+      ? "Check your travel date, tour, group size and contact details."
       : "The request could not be completed. Please try again.";
     throw new Error(t(result.error || "Ошибка запроса", english));
   }

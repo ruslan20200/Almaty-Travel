@@ -102,8 +102,8 @@ export function repositories(pool) {
     async inquiry(data, tours) {
       if (!checkInquiry(data, tours)) return null;
       const result = await rows(
-        `INSERT INTO almaty_travel.leads AS old VALUES($1,$2,$3,$4,$5,'prepared',$6,$7)
-       ON CONFLICT(request_id) DO UPDATE SET request_id=excluded.request_id WHERE old.tour=excluded.tour AND old.date=excluded.date AND old.guests=excluded.guests RETURNING code`,
+        `INSERT INTO almaty_travel.leads AS old(code,tour,date,guests,visit,status,stamp,request_id,contact) VALUES($1,$2,$3,$4,$5,$8,$6,$7,$9)
+       ON CONFLICT(request_id) DO UPDATE SET request_id=excluded.request_id WHERE old.tour=excluded.tour AND old.date=excluded.date AND old.guests=excluded.guests AND old.contact IS NOT DISTINCT FROM excluded.contact RETURNING code`,
         [
           randomBytes(5).toString("hex").toUpperCase(),
           data.tour,
@@ -112,6 +112,8 @@ export function repositories(pool) {
           data.visit || null,
           Math.floor(Date.now() / 1000),
           data.requestId,
+          data.contact ? "received" : "prepared",
+          data.contact || null,
         ],
       );
       return result[0]?.code || null;
@@ -162,7 +164,7 @@ export function repositories(pool) {
           "SELECT count(*)::int prepared,(count(*) FILTER(WHERE status<>'prepared'))::int confirmed,(count(*) FILTER(WHERE status='booked'))::int booked FROM almaty_travel.leads WHERE stamp >= $1",
         ),
         read(
-          "SELECT code,tour,date,guests,status FROM almaty_travel.leads WHERE stamp >= $1 ORDER BY stamp DESC,code LIMIT 100",
+          "SELECT code,tour,date,guests,status,contact FROM almaty_travel.leads WHERE stamp >= $1 ORDER BY stamp DESC,code LIMIT 100",
         ),
       ]);
       return {

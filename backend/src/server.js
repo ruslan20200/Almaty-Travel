@@ -6,6 +6,8 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { salesStore } from "./sales.js";
 import { openStore } from "./store.js";
 
+const listingInfo = JSON.parse(readFileSync(new URL("./catalogue.json", import.meta.url), "utf8"));
+const cataloguePhotos = new Set(JSON.parse(readFileSync(new URL("./seed.json", import.meta.url), "utf8")).map(item => item.photo));
 async function readPayload(req) {
   if (req.headers["content-type"]?.split(";")[0] !== "application/json")
     throw new Error("Ожидается JSON");
@@ -64,7 +66,7 @@ export function startApi({
     const url = req.url.split("?")[0];
     try {
       if (url === "/api/content" && req.method === "GET")
-        return send(200, await store.publicContent());
+        return send(200, (await store.publicContent()).map(row => ({...row, listing: listingInfo[row.id] || null})));
       async function payload() {
         try {
           return await readPayload(req);
@@ -85,7 +87,7 @@ export function startApi({
         const code = await sales.inquiry(await payload(), await tourIds());
         return code
           ? send(201, { code })
-          : send(400, { error: "Проверь дату, тур и число гостей" });
+          : send(400, { error: "Проверь дату, маршрут, число гостей и контактные данные" });
       }
       if (!url.startsWith("/api/editor/"))
         return send(404, { error: "Раздел не найден" });
@@ -171,7 +173,7 @@ export function startApi({
             "charyn-valley-of-castles.webp",
             "charyn-group-overlook.webp",
             "dune.jpg",
-          ].includes(photo)
+          ].includes(photo) && !cataloguePhotos.has(photo)
         )
           return send(400, { error: "Выбери фотографию из альбома" });
         const fields = {
@@ -183,7 +185,7 @@ export function startApi({
         if (!english || typeof english !== "object" || Array.isArray(english))
           return send(400, { error: "Проверь английский перевод" });
         fields.en = {};
-        for (const [name, max] of Object.entries({ title: 140, description: 1600, places: 180, program: 4000 })) {
+        for (const [name, max] of Object.entries({ title: 140, description: 1600, places: 180, program: 4000, rate: 240 })) {
           const value = english[name];
           if (value == null || value === "") continue;
           if (typeof value !== "string" || value.length > max)
@@ -193,7 +195,7 @@ export function startApi({
         if (current.id !== "home") {
           if (
             !Number.isInteger(days) ||
-            days < 1 ||
+            days < 0 ||
             days > 14 ||
             typeof places !== "string" ||
             !places.trim() ||
@@ -205,6 +207,9 @@ export function startApi({
             return send(400, {
               error: "Проверь длительность, места и программу",
             });
+          const rate=data.rate ?? current.rate ?? "";
+          if (typeof rate !== "string" || rate.length>240) return send(400,{error:"Проверь поле цены"});
+          fields.rate=rate.trim();
           const priority =
             data.priority ?? current.priority ?? current.position * 10;
           if (!Number.isInteger(priority) || priority < 0 || priority > 9999)

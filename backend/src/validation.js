@@ -35,8 +35,32 @@ export function checkEvent(data, tours) {
       : "Прямой",
   };
 }
+export function validContact(contact) {
+  if (contact === undefined) return true; // Earlier clients only prepared a WhatsApp message.
+  if (!contact || typeof contact !== "object" || Array.isArray(contact))
+    return false;
+  const { name, phone, email, note } = contact;
+  return (
+    Object.keys(contact).every((key) =>
+      ["name", "phone", "email", "note"].includes(key),
+    ) &&
+    typeof name === "string" &&
+    name.trim().length > 0 &&
+    name.length <= 100 &&
+    typeof phone === "string" &&
+    phone.length <= 32 &&
+    /^[+0-9() .-]+$/.test(phone) &&
+    /^\d{7,15}$/.test(phone.replace(/\D/g, "")) &&
+    typeof email === "string" &&
+    email.length <= 254 &&
+    (!email || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) &&
+    typeof note === "string" &&
+    note.length <= 1200
+  );
+}
 export function checkInquiry(d, tours) {
   if (
+    !validContact(d.contact) ||
     !uuid.test(d.requestId) ||
     (d.visit && !uuid.test(d.visit)) ||
     !tours.includes(d.tour) ||

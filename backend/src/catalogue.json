@@ -1,0 +1,225 @@
+{
+  "express": {
+    "category": "tour",
+    "source": "https://www.almaty-travel.kz/ru/private-tours/1-day-kolsai-kaindy-charyn/",
+    "amount": 465,
+    "currency": "USD",
+    "priceSource": "https://www.kazakhstan-travel.com/tours/kolsai-lake-charyn-canyon-express-tour",
+    "checked": "2026-11-27",
+    "jeepPackage": true
+  },
+  "overnight": {
+    "category": "tour",
+    "source": "https://www.almaty-travel.kz/ru/tours/817/",
+    "amount": 635,
+    "currency": "USD",
+    "priceSource": "https://www.kazakhstan-travel.com/tours/charyn-and-kolsai-lakes-national-parks",
+    "checked": "2026-11-27",
+    "jeepPackage": true
+  },
+  "ring": {
+    "category": "tour",
+    "source": "https://www.almaty-travel.kz/ru/private-tours/4-day-golden-ring-almaty/",
+    "amount": 635,
+    "currency": "USD",
+    "priceSource": "https://www.kazakhstan-travel.com/tours/the-golden-ring-a-circular-tour-of-the-national-parks-of-the-almaty-region",
+    "checked": "2026-11-27",
+    "jeepPackage": true
+  },
+  "expedition": {
+    "category": "tour",
+    "source": "https://www.almaty-travel.kz/ru/private-tours/3-day-altyn-emel-charyn-kolsai-kaindy/",
+    "amount": 760,
+    "currency": "USD",
+    "priceSource": "https://www.kazakhstan-travel.com/tours/express-tour-the-golden-ring-a-circular-tour-of-the-national-parks-of-the-almaty-region",
+    "checked": "2026-11-27",
+    "jeepPackage": true
+  },
+  "charyn": {
+    "category": "tour",
+    "source": "https://www.almaty-travel.kz/ru/private-tours/1-day-charyn/",
+    "amount": 340,
+    "currency": "USD",
+    "priceSource": "https://www.kazakhstan-travel.com/tours/charyn-canyon",
+    "checked": "2026-11-27",
+    "jeepPackage": true
+  },
+  "dune-day": {
+    "category": "tour",
+    "source": "https://www.almaty-travel.kz/ru/private-tours/1-day-altyn-emel-singing-dune/",
+    "amount": 330,
+    "currency": "USD",
+    "priceSource": "https://www.kazakhstan-travel.com/tours/altyn-emel-national-park",
+    "checked": "2026-11-27",
+    "jeepPackage": true
+  },
+  "aktau-day": {
+    "category": "tour",
+    "source": "https://www.almaty-travel.kz/ru/private-tours/1-day-altyn-emel-full-park/",
+    "jeepPackage": true
+  },
+  "emel-two": {
+    "category": "tour",
+    "source": "https://www.almaty-travel.kz/ru/private-tours/2-day-altyn-emel/",
+    "amount": 635,
+    "currency": "USD",
+    "priceSource": "https://www.kazakhstan-travel.com/tours/altyn-emel-2-day-tour",
+    "checked": "2026-11-27",
+    "jeepPackage": true
+  },
+  "three-canyons": {
+    "category": "tour",
+    "source": "https://www.almaty-travel.kz/ru/private-tours/3-day-charyn-kolsai-kaindy/",
+    "jeepPackage": true
+  },
+  "kolsai-camp": {
+    "category": "tour",
+    "source": "https://www.almaty-travel.kz/ru/private-tours/3-day-kolsai-camping/",
+    "amount": 635,
+    "currency": "USD",
+    "priceSource": "https://www.kazakhstan-travel.com/tours/charyn-canyon-lake-kaindy-kolsai-3",
+    "checked": "2026-11-27",
+    "jeepPackage": true
+  },
+  "kolsai-walk": {
+    "category": "tour",
+    "source": "https://www.almaty-travel.kz/ru/private-tours/3-day-kolsai-hiking/",
+    "jeepPackage": true
+  },
+  "kegen": {
+    "category": "tour",
+    "source": "https://www.almaty-travel.kz/ru/private-tours/4-day-kegen-golden-ring/",
+    "amount": 635,
+    "currency": "USD",
+    "priceSource": "https://www.kazakhstan-travel.com/tours/the-golden-ring-from-the-kegen-border-crossing",
+    "checked": "2026-11-27",
+    "jeepPackage": true
+  },
+  "ring-six": {
+    "category": "tour",
+    "source": "https://www.almaty-travel.kz/ru/private-tours/6-day-golden-ring/",
+    "amount": 635,
+    "currency": "USD",
+    "priceSource": "https://www.kazakhstan-travel.com/tours/the-golden-ring-a-circular-tour-of-almaty-region-national-parks",
+    "checked": "2026-11-27",
+    "jeepPackage": true
+  },
+  "tamgaly": {
+    "category": "tour",
+    "source": "https://www.almaty-travel.kz/ru/private-tours/tamgaly-tas/",
+    "amount": 198,
+    "currency": "USD",
+    "priceSource": "https://www.kazakhstan-travel.com/tours/petroglify-naskalnye-risunki-na-r-ili",
+    "checked": "2026-11-27",
+    "jeepPackage": true
+  },
+  "winter-lakes": {
+    "category": "tour",
+    "source": "https://www.almaty-travel.kz/ru/private-tours/winter-kolsai-charyn/",
+    "jeepPackage": true
+  },
+  "bao": {
+    "category": "tour",
+    "source": "https://www.almaty-travel.kz/ru/tours/51/",
+    "amount": 330,
+    "currency": "USD",
+    "priceSource": "https://www.kazakhstan-travel.com/tours/big-almaty-lake-tour",
+    "checked": "2026-11-27"
+  },
+  "issyk": {
+    "category": "tour",
+    "source": "https://www.almaty-travel.kz/ru/tours/55/",
+    "amount": 396,
+    "currency": "USD",
+    "priceSource": "https://www.kazakhstan-travel.com/tours/ushchele-turgen",
+    "checked": "2026-11-27"
+  },
+  "city": {
+    "category": "tour",
+    "source": "https://www.almaty-travel.kz/ru/tours/50/",
+    "amount": 250,
+    "currency": "USD",
+    "priceSource": "https://www.kazakhstan-travel.com/tours/almaty-city-tour",
+    "checked": "2026-11-27"
+  },
+  "butakovka": {
+    "category": "active",
+    "source": "https://www.almaty-travel.kz/ru/tours/113/"
+  },
+  "plane": {
+    "category": "air",
+    "source": "https://www.almaty-travel.kz/ru/private-tours/airplane-flight/"
+  },
+  "helicopter": {
+    "category": "air",
+    "source": "https://www.almaty-travel.kz/ru/private-tours/helicopter-flight/",
+    "amount": 3500,
+    "currency": "USD",
+    "priceSource": "https://www.kazakhstan-travel.com/tours/aero-tury-na-vertolete",
+    "checked": "2026-11-27"
+  },
+  "paraglide": {
+    "category": "air",
+    "source": "https://www.almaty-travel.kz/ru/pages/19.html"
+  },
+  "buggy": {
+    "category": "active",
+    "source": "https://www.almaty-travel.kz/ru/pages/20.html",
+    "amount": 100,
+    "currency": "USD",
+    "priceSource": "https://www.kazakhstan-travel.com/tours/off-road-buggy-adventures-from-almaty",
+    "checked": "2026-11-27"
+  },
+  "horse": {
+    "category": "active",
+    "source": "https://www.almaty-travel.kz/ru/pages/319.html",
+    "amount": 100,
+    "currency": "USD",
+    "priceSource": "https://www.kazakhstan-travel.com/tours/konnye-tury",
+    "checked": "2026-11-27"
+  },
+  "bike": {
+    "category": "active",
+    "source": "https://www.almaty-travel.kz/ru/pages/149.html"
+  },
+  "shymbulak": {
+    "category": "winter",
+    "source": "https://www.almaty-travel.kz/ru/tours/23/"
+  },
+  "akbulak": {
+    "category": "winter",
+    "source": "https://www.almaty-travel.kz/ru/tours/398/"
+  },
+  "freeride": {
+    "category": "winter",
+    "source": "https://www.almaty-travel.kz/ru/winter/freeride/"
+  },
+  "heliski": {
+    "category": "winter",
+    "source": "https://www.almaty-travel.kz/ru/winter/heli-ski/"
+  },
+  "ski": {
+    "category": "winter",
+    "source": "https://www.almaty-travel.kz/ru/winter/ski-lessons/"
+  },
+  "snow-school": {
+    "category": "winter",
+    "source": "https://www.almaty-travel.kz/ru/winter/almaty-snow-school/"
+  },
+  "yurt": {
+    "category": "service",
+    "source": "https://www.almaty-travel.kz/ru/pages/47.html",
+    "amount": 60,
+    "currency": "USD",
+    "priceSource": "https://www.kazakhstan-travel.com/tours/accommodation-and-yurts-at-kolsai-lake",
+    "checked": "2026-11-27"
+  },
+  "driver": {
+    "category": "service",
+    "source": "https://www.almaty-travel.kz/ru/pages/26.html"
+  },
+  "interpreter": {
+    "category": "service",
+    "source": "https://www.almaty-travel.kz/ru/pages/25.html"
+  }
+}

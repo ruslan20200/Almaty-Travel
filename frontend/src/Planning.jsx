@@ -27,8 +27,8 @@ export default function Planning() {
         "How much will our group pay?",
       ),
       t(
-        "Откройте программу, укажите дату и количество гостей. Сайт подготовит сообщение для WhatsApp. Менеджер проверит доступность и пришлёт расчёт для вашей группы.",
-        "Open a tour, enter your date and group size, then send the prepared WhatsApp message. The manager will confirm availability and quote for your group.",
+        "Откройте программу, укажите дату и количество гостей. Оставьте контакт для ответа. Менеджер проверит доступность и пришлёт расчёт для вашей группы.",
+        "Open a tour, enter your date and group size, and leave your contact details. The manager will confirm availability and quote for your group.",
       ),
     ],
   ];

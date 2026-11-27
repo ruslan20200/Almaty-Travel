@@ -1,3 +1,4 @@
+import { checkInquiry } from "./validation.js";
 import { DatabaseSync } from "node:sqlite";
 import { randomBytes } from "node:crypto";
 const uuid = /^[a-f0-9-]{36}$/i;
@@ -28,6 +29,9 @@ export function salesStore(file) {
     CREATE TABLE IF NOT EXISTS leads (code TEXT PRIMARY KEY, tour TEXT, date TEXT, guests INTEGER, visit TEXT, status TEXT, stamp INTEGER);`);
   if (!db.prepare("PRAGMA table_info(leads)").all().some(row=>row.name==="request_id")) {
     db.exec("ALTER TABLE leads ADD COLUMN request_id TEXT");
+  }
+  if (!db.prepare("PRAGMA table_info(leads)").all().some(row=>row.name==="contact")) {
+    db.exec("ALTER TABLE leads ADD COLUMN contact TEXT");
   }
   db.exec("CREATE UNIQUE INDEX IF NOT EXISTS leads_request ON leads(request_id)");
   return {
@@ -68,34 +72,19 @@ export function salesStore(file) {
       return true;
     },
     inquiry(data, tours) {
-      if (
-        !tours.includes(data.tour) ||
-        !/^\d{4}-\d{2}-\d{2}$/.test(data.date) ||
-        !Number.isInteger(data.guests) ||
-        data.guests < 1 ||
-        data.guests > 50
-      )
-        return null;
-      const day = new Date(data.date + "T00:00:00Z");
-      if (
-        !Number.isFinite(+day) ||
-        day.toISOString().slice(0, 10) !== data.date ||
-        data.date <
-          new Date(Date.now() + 5 * 3600000).toISOString().slice(0, 10)
-      )
-        return null;
-      if (!uuid.test(data.requestId)) return null;
-      const existing=db.prepare('SELECT code,tour,date,guests FROM leads WHERE request_id=?').get(data.requestId);
-      if(existing) return existing.tour===data.tour && existing.date===data.date && existing.guests===data.guests ? existing.code : null;
+      if (!checkInquiry(data,tours)) return null;
+      const contact = data.contact ? JSON.stringify({name:data.contact.name,phone:data.contact.phone,email:data.contact.email,note:data.contact.note}) : null;
+      const existing = db.prepare("SELECT code,tour,date,guests,contact FROM leads WHERE request_id=?").get(data.requestId);
+      if (existing) return existing.tour === data.tour && existing.date === data.date && existing.guests === data.guests && existing.contact === contact ? existing.code : null;
       const code = randomBytes(5).toString("hex").toUpperCase();
       db.prepare(
-        "INSERT INTO leads(code,tour,date,guests,visit,status,stamp,request_id) VALUES (?,?,?,?,?,'prepared',unixepoch(),?)",
+        "INSERT INTO leads(code,tour,date,guests,visit,status,stamp,request_id,contact) VALUES (?,?,?,?,?,?,unixepoch(),?,?)",
       ).run(
         code,
         data.tour,
         data.date,
         data.guests,
-        uuid.test(data.visit) ? data.visit : null, data.requestId,
+        data.visit || null, data.contact ? "received" : "prepared", data.requestId, contact,
       );
       return code;
     },
@@ -117,7 +106,7 @@ export function salesStore(file) {
         sections: rows("SELECT section,sum(seconds) seconds FROM events WHERE stamp>=? AND kind='engaged' GROUP BY section ORDER BY seconds DESC"),
         exits: rows("SELECT section,count(*) n FROM events WHERE rowid IN (SELECT max(rowid) FROM events GROUP BY visit HAVING max(stamp)<unixepoch()-1800 AND max(stamp)>=?) GROUP BY section ORDER BY n DESC"),
         totals: rows("SELECT count(*) prepared,count(CASE WHEN status<>'prepared' THEN 1 END) confirmed,count(CASE WHEN status='booked' THEN 1 END) booked FROM leads WHERE stamp>=?")[0],
-        leads: rows("SELECT code,tour,date,guests,status FROM leads WHERE stamp>=? ORDER BY stamp DESC,rowid DESC LIMIT 100")
+        leads: rows("SELECT code,tour,date,guests,status,contact FROM leads WHERE stamp>=? ORDER BY stamp DESC,rowid DESC LIMIT 100").map(row=>({...row,contact:row.contact ? JSON.parse(row.contact) : null}))
       };
     }
   };

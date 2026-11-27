@@ -1,3 +1,4 @@
+import newPhotos from "./catalogue-photos.json";
 import { t, useLanguage, changeLanguage } from "./locale.js";
 import React from "react";
 import { ArrowUpRight, Globe2, Menu } from "lucide-react";
@@ -9,6 +10,7 @@ export const photos = {
   "charyn-group-overlook.webp": "Гости в Чарынском каньоне",
 };
 const captions = {
+  ...newPhotos,
   "charyn-shuttle-passenger.webp": [
     "По Чарынскому каньону",
     "A day in Charyn Canyon",
@@ -34,7 +36,7 @@ export function photoLabel(file) {
   return t(photos[file] || "", captions[file]?.[1] || english[file] || "");
 }
 export const duration = (n) =>
-  t(
+  !n ? t("По согласованию", "By arrangement") : t(
     n === 1 ? "1 день" : n < 5 ? n + " дня" : n + " дней",
     n + (n === 1 ? " day" : " days"),
   );

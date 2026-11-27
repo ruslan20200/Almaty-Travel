@@ -76,14 +76,15 @@ function Entry({ entry, token, reload }) {
           <>
             <div className="formrow">
               <label>
-                Число дней
-                <input type="number" min="1" max="14" {...field("days")} />
+                Число дней (0 — по согласованию)
+                <input type="number" min="0" max="14" {...field("days")} />
               </label>
               <label>
                 Места по маршруту
                 <input maxLength={180} {...field("places")} />
               </label>
             </div>
+            <label>Цена и единица расчёта (пусто — использовать источник)<input maxLength={240} {...field("rate")} /></label>
             <label>
               Порядок в каталоге (меньше — раньше)
               <input type="number" min="0" max="9999" {...field("priority")} />
@@ -98,7 +99,7 @@ function Entry({ entry, token, reload }) {
           {[
             ["title","Название на английском",140],
             ["description","Описание на английском",1600],
-            ...(entry.id === "home" ? [] : [["places","Места на английском",180],["program","Программа на английском",4000]]),
+            ...(entry.id === "home" ? [] : [["rate","Цена на английском",240],["places","Места на английском",180],["program","Программа на английском",4000]]),
           ].map(([key,label,max]) => <label key={key}>{label}
             <textarea maxLength={max} value={form.en?.[key] ?? ""} onChange={e => setForm({...form, en: {...form.en, [key]: e.target.value}})} />
           </label>)}
@@ -262,12 +263,13 @@ function Sales({ token, items }) {
           )}
           <h2>Запросы стоимости</h2>
           <p>
-            Найдите номер из сообщения WhatsApp и отметьте результат разговора.
+            Откройте контакты гостя и обновите статус после разговора.
           </p>
           {data.leads.length ? (
             data.leads.map((l) => (
               <div className="panel" key={l.code}>
                 <strong>{l.code}</strong>
+                {l.contact && <details><summary>Контакты и пожелания</summary><p>{l.contact.name} · {l.contact.phone}</p><p>{l.contact.email}</p><p>{l.contact.note}</p></details>}
                 <p>
                   {tours.find((t) => t.id === l.tour)?.title} · {l.date} ·
                   гостей: {l.guests}

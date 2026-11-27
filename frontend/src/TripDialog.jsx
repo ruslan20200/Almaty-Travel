@@ -1,3 +1,4 @@
+import { categoryName, priceLabel } from "./offer.js";
 import { t as tr } from "./locale.js";
 import React, { useEffect, useRef, useState } from "react";
 import {
@@ -13,14 +14,6 @@ import { request } from "./api.js";
 import { visit, log } from "./tracking.js";
 import { recommend } from "./recommend.js";
 
-const officialPrograms = {
-  express:
-    "https://www.almaty-travel.kz/ru/private-tours/1-day-kolsai-kaindy-charyn/",
-  overnight: "https://www.almaty-travel.kz/ru/tours/817/",
-  expedition:
-    "https://www.almaty-travel.kz/ru/private-tours/3-day-altyn-emel-charyn-kolsai-kaindy/",
-  ring: "https://www.almaty-travel.kz/ru/private-tours/4-day-golden-ring-almaty/",
-};
 function Inquiry({ tour }) {
   const [result, setResult] = useState(null),
     [error, setError] = useState(""),
@@ -37,13 +30,20 @@ function Inquiry({ tour }) {
     const date = form.get("date"),
       guests = Number(form.get("guests"));
     try {
-      const signature = JSON.stringify([tour.id, date, guests]);
+      const contact = Object.fromEntries(
+        ["name", "phone", "email", "note"].map((key) => [
+          key,
+          String(form.get(key) || "").trim(),
+        ]),
+      );
+      const signature = JSON.stringify([tour.id, date, guests, contact]);
       if (attempt.current.signature !== signature)
         attempt.current = { signature, id: crypto.randomUUID() };
       const { code } = await request("inquiry", {
         method: "POST",
         data: {
           tour: tour.id,
+          contact,
           date,
           guests,
           requestId: attempt.current.id,
@@ -77,8 +77,14 @@ function Inquiry({ tour }) {
   if (result)
     return (
       <div className="notice">
-        <h3>{tr("Сообщение готово", "Your message is ready")}</h3>
-        <p>{result.message}</p>
+        <h3>{tr("Заявка сохранена", "Request received")}</h3>
+        <p>
+          {tr("Номер заявки", "Request number")} <strong>{result.code}</strong>.{" "}
+          {tr(
+            "Менеджер может связаться с вами по указанным контактам.",
+            "The manager can use your contact details to follow up.",
+          )}
+        </p>
         <a
           className="button"
           href={
@@ -94,18 +100,18 @@ function Inquiry({ tour }) {
         <p>
           <small>
             {tr(
-              "Нажмите «Отправить» в WhatsApp, чтобы менеджер получил запрос.",
-              "Tap Send in WhatsApp to share your request with the agency.",
+              "Можно также обсудить детали в WhatsApp.",
+              "You can also discuss your trip on WhatsApp.",
             )}
           </small>
         </p>
-        <button className="link" onClick={() => setResult(null)}>
-          {tr("Изменить условия", "Edit request")}
-        </button>
       </div>
     );
   return (
-    <form onSubmit={submit}>
+    <form
+      onSubmit={submit}
+      aria-label={tr("Заявка на поездку", "Trip request")}
+    >
       <div className="formrow">
         <label>
           {tr("Дата выезда", "Departure date")}
@@ -123,16 +129,40 @@ function Inquiry({ tour }) {
           />
         </label>
       </div>
+      <div className="formrow">
+        <label>
+          {tr("Имя", "Name")}
+          <input name="name" autoComplete="name" maxLength={100} required />
+        </label>
+        <label>
+          {tr("Телефон для связи", "Contact phone")}
+          <input
+            name="phone"
+            type="tel"
+            autoComplete="tel"
+            maxLength={32}
+            required
+          />
+        </label>
+      </div>
+      <label>
+        {tr("Email (необязательно)", "Email (optional)")}
+        <input type="email" name="email" autoComplete="email" maxLength={254} />
+      </label>
+      <label>
+        {tr("Пожелания (необязательно)", "Requests (optional)")}
+        <textarea name="note" maxLength={1200} rows={3} />
+      </label>
       <p className="muted">
         {tr(
-          "Менеджер рассчитает стоимость под вашу группу и дату.",
-          "The manager will quote for your group size and travel date.",
+          "Имя, контакты и пожелания поступят в кабинет менеджера. Он подтвердит цену и доступность для вашей группы.",
+          "Your name, contact details and requests will go to the manager, who will confirm the price and availability.",
         )}
       </p>
       <button className="button" disabled={busy}>
         {busy
           ? tr("Подготавливаем…", "Preparing…")
-          : tr("Подготовить сообщение", "Prepare message")}{" "}
+          : tr("Оставить заявку", "Submit request")}{" "}
         <ArrowRight size={16} />
       </button>
       {error && <p role="alert">{error}</p>}
@@ -265,8 +295,8 @@ export default function TripDialog({ view, tours, open, close }) {
           />
           <div className="dialog-body">
             <small>
-              <CalendarDays size={15} /> {duration(tour.days)}{" "}
-              {tr("· Частный тур", "· Private tour")}
+              <CalendarDays size={15} /> {duration(tour.days)} ·{" "}
+              {categoryName(tour.listing?.category)}
             </small>
             <h2>{tour.title}</h2>
             <p>{tour.description}</p>
@@ -279,15 +309,15 @@ export default function TripDialog({ view, tours, open, close }) {
                 .split("\n")
                 .filter(Boolean)
                 .map((s, i) => (
-                  <li key={i}>{s}</li>
+                  <li key={i}>{s.replace(/^\d+\.\s*/, "")}</li>
                 ))}
             </ol>
-            {officialPrograms[tour.id] && (
+            {tour.listing?.source && (
               <a
                 className="link"
                 target="_blank"
                 rel="noreferrer"
-                href={officialPrograms[tour.id]}
+                href={tour.listing?.source}
               >
                 {tr(
                   "Программа на сайте агентства ↗",
@@ -295,16 +325,55 @@ export default function TripDialog({ view, tours, open, close }) {
                 )}
               </a>
             )}
-            <h3>{tr("В стоимость входят", "What is included")}</h3>
-            <p>
-              {tr(
-                "Внедорожник, гид-водитель, трансфер из отеля, вход в нацпарки и вода. Питание и проживание согласуются отдельно.",
-                "A private SUV, guide-driver, hotel pickup, national park entry and water. Confirm meals and accommodation separately.",
-              )}
-            </p>
-            <button className="button" onClick={() => open("request", tour)}>
-              {tr("Узнать стоимость", "Check price")} <ArrowRight size={16} />
-            </button>
+            <h3>{tr("Стоимость", "Pricing")}</h3>
+            <strong>{priceLabel(tour)}</strong>
+            {tour.listing?.priceSource && !tour.rate && (
+              <p>
+                {tr(
+                  "Сумма в каталоге агентства на 27.11.2026. Единица расчёта не указана. Итог для ваших дат и группы подтвердит менеджер.",
+                  "Listed on 27 Nov 2026. The catalogue does not specify a pricing unit. Ask for a quote for your date and group.",
+                )}{" "}
+                <a
+                  className="link"
+                  target="_blank"
+                  rel="noreferrer"
+                  href={tour.listing.priceSource}
+                >
+                  {tr("Источник цены ↗", "Price source ↗")}
+                </a>
+              </p>
+            )}
+            {tour.listing?.category === "tour" && (
+              <>
+                <h3>{tr("Условия поездки", "Trip arrangements")}</h3>
+                <p>
+                  {tour.listing.jeepPackage
+                    ? tr(
+                        "В базовую программу входят внедорожник с дорожными расходами, гид-водитель, питьевая вода и сборы нацпарков. Питание и проживание согласуются отдельно или в составе пакета.",
+                        "The base programme includes a 4×4 and road costs, a guide-driver, drinking water and national park fees. Meals and lodging are arranged separately or as a package.",
+                      )
+                    : tr(
+                        "Уточните точку встречи, питание, входные билеты и проживание при подтверждении программы.",
+                        "Confirm the meeting point, meals, admission fees and accommodation when booking.",
+                      )}
+                </p>
+              </>
+            )}
+            {tour.id === "snow-school" ? (
+              <a
+                className="button"
+                href="https://snow-school.kz/"
+                target="_blank"
+                rel="noreferrer"
+              >
+                {tr("Записаться в школе ↗", "Book with the school ↗")}
+              </a>
+            ) : (
+              <button className="button" onClick={() => open("request", tour)}>
+                {tr("Оставить заявку", "Request this experience")}{" "}
+                <ArrowRight size={16} />
+              </button>
+            )}
           </div>
         </>
       )}
@@ -330,6 +399,7 @@ export default function TripDialog({ view, tours, open, close }) {
               <article key={t.id}>
                 <small>{duration(t.days)}</small>
                 <h3>{t.title}</h3>
+                <strong>{priceLabel(t)}</strong>
                 <p>{t.description}</p>
                 <p>
                   <MapPin size={16} /> {t.places}
