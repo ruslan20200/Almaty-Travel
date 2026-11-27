@@ -1,4 +1,5 @@
 import { defaults, normalizeSettings, whatsappLink } from "./whatsapp.js";
+import { askGeminiConcierge } from "./ai.js";
 import { createServer } from "node:http";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { createHmac, randomBytes, timingSafeEqual } from "node:crypto";
@@ -252,6 +253,28 @@ export function startApi({
               error:
                 "Проверьте дату, маршрут, число гостей и контактные данные",
             });
+      }
+
+      if (url === "/api/ai-match" && req.method === "POST") {
+        const body = await payload();
+        const query = String(body.query || "").trim();
+        const lang = body.lang === "en" ? "en" : "ru";
+        if (query.length < 2 || query.length > 500)
+          return send(400, { error: "Опишите пожелания (2–500 символов)" });
+        const list = (await getPublicContent()).filter((t) => t.id !== "home");
+        let apiKey = (process.env.GEMINI_API_KEY || "").trim();
+        if (!apiKey && store?.aiConfig) {
+          const cfg = await store.aiConfig().catch(() => null);
+          if (cfg?.geminiKey) apiKey = String(cfg.geminiKey).trim();
+        }
+        const aiResult = await askGeminiConcierge({
+          query,
+          lang,
+          tours: list,
+          apiKey,
+        });
+        if (!aiResult) return send(200, { fallback: true });
+        return send(200, aiResult);
       }
 
       if (url === "/api/editor/login" && req.method === "POST") {

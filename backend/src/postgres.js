@@ -35,6 +35,8 @@ export function repositories(pool) {
   const store = {
     async settings() { return (await rows("SELECT value FROM almaty_travel.settings WHERE id=$1", ["whatsapp"]))[0]?.value || null; },
     async saveSettings(value) { await pool.query("INSERT INTO almaty_travel.settings(id,value) VALUES($1,$2) ON CONFLICT(id) DO UPDATE SET value=excluded.value",["whatsapp",value]); },
+    async aiConfig() { return (await rows("SELECT value FROM almaty_travel.settings WHERE id=$1", ["ai"]))[0]?.value || null; },
+    async saveAiConfig(value) { await pool.query("INSERT INTO almaty_travel.settings(id,value) VALUES($1,$2) ON CONFLICT(id) DO UPDATE SET value=excluded.value",["ai",value]); },
     async publicContent() {
       return (
         await rows(

@@ -237,19 +237,43 @@ const SAMPLE_WISHES = [
 
 function Matcher({ tours, open }) {
   const [wish, setWish] = useState(""),
-    [match, setMatch] = useState(undefined);
+    [match, setMatch] = useState(undefined),
+    [aiNote, setAiNote] = useState(null),
+    [busy, setBusy] = useState(false);
 
-  function runMatch(text) {
-    setWish(text);
-    setMatch(recommend(text, tours));
+  async function runMatch(text) {
+    const q = String(text || "").trim();
+    if (q.length < 3) return;
+    setWish(q);
+    setBusy(true);
+    setAiNote(null);
     log("recommend", "routes");
+    try {
+      const res = await request("ai-match", {
+        method: "POST",
+        data: { query: q, lang: tr("ru", "en") },
+      });
+      const picked = res?.tourId && tours.find((t) => t.id === res.tourId);
+      if (picked) {
+        setMatch(picked);
+        setAiNote({
+          reply: res.reply,
+          highlights: res.highlights || [],
+          gemini: true,
+        });
+        return;
+      }
+    } catch {} finally {
+      setBusy(false);
+    }
+    setMatch(recommend(q, tours));
   }
 
   return (
     <div className="matcher-box">
       <span className="eyeline">
         <Compass size={14} />{" "}
-        {tr("ПОДБОР ПРОГРАММЫ", "ROUTE RECOMMENDATION")}
+        {tr("GEMINI КОНСЬЕРЖ · ПОДБОР МАРШРУТА", "GEMINI CONCIERGE · ROUTE MATCHER")}
       </span>
       <h2>
         {tr(
@@ -259,8 +283,8 @@ function Matcher({ tours, open }) {
       </h2>
       <p className="muted">
         {tr(
-          "Выберите готовый сценарий ниже или напишите в свободной форме — мы сопоставим запрос с каталогом агентства.",
-          "Pick an example below or write your own — matched directly against all 34 agency programmes.",
+          "Gemini проанализирует ваши пожелания по темпу, компании и сезону и подберёт оптимальную программу из 34 маршрутов агентства.",
+          "Gemini analyses your timeframe, group, and season to recommend the best itinerary from our 34 agency routes.",
         )}
       </p>
 
@@ -272,6 +296,7 @@ function Matcher({ tours, open }) {
               key={idx}
               type="button"
               className="wish-chip"
+              disabled={busy}
               onClick={() => runMatch(text)}
             >
               {text}
@@ -296,19 +321,22 @@ function Matcher({ tours, open }) {
             onChange={(e) => {
               setWish(e.target.value);
               setMatch(undefined);
+              setAiNote(null);
             }}
             placeholder={tr(
-              "Например: хотим на 2 дня к горным озёрам с ночёвкой в Саты",
-              "For example: 2 days at the mountain lakes with a night in Saty",
+              "Например: прилетаем вчетвером на выходные, хотим к озёрам без спешки и переночевать в юрте или покататься на сноуборде",
+              "For example: visiting for the weekend with 4 friends, want mountain lakes with a yurt stay or snowboard lessons",
             )}
           />
         </label>
-        <button className="button">
-          {tr("Найти подходящий маршрут", "Find matching tour")}{" "}
+        <button className="button" disabled={busy}>
+          {busy
+            ? tr("Гид-консьерж подбирает маршрут…", "Concierge is matching your route…")
+            : tr("Подобрать маршрут с Gemini", "Find matching tour with Gemini")}{" "}
           <ArrowRight size={15} />
         </button>
       </form>
-      {match === null && (
+      {match === null && !busy && (
         <p role="status" className="notice">
           {tr(
             "Уточните количество дней (1, 2, 3, 4) или название места (Кольсай, Чарын, Актау, Шымбулак).",
@@ -318,6 +346,20 @@ function Matcher({ tours, open }) {
       )}
       {match && (
         <div className="notice match-card" role="status">
+          {aiNote?.reply && (
+            <div className="adaptation-callout">
+              <p>{aiNote.reply}</p>
+            </div>
+          )}
+          {aiNote?.highlights?.length > 0 && (
+            <div className="dialog-badges" style={{ marginBottom: 12 }}>
+              {aiNote.highlights.map((h, i) => (
+                <span key={i} className="badge-pill">
+                  ✓ {h}
+                </span>
+              ))}
+            </div>
+          )}
           <div className="match-card-row">
             <img
               src={"/photos/" + match.photo}
@@ -332,13 +374,24 @@ function Matcher({ tours, open }) {
               </small>
               <h3>{match.title}</h3>
               <p>{match.description}</p>
-              <button
-                type="button"
-                className="button"
-                onClick={() => open("detail", match)}
-              >
-                {tr("Открыть маршрут →", "Open itinerary →")}
-              </button>
+              {match.id === "snow-school" ? (
+                <a
+                  className="button"
+                  href="https://snow-school-uctk.onrender.com/"
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  {tr("Открыть Snow School ↗", "Open Snow School ↗")}
+                </a>
+              ) : (
+                <button
+                  type="button"
+                  className="button"
+                  onClick={() => open("detail", match)}
+                >
+                  {tr("Открыть маршрут →", "Open itinerary →")}
+                </button>
+              )}
             </div>
           </div>
         </div>
@@ -565,11 +618,11 @@ export default function TripDialog({
               {tour.id === "snow-school" ? (
                 <a
                   className="button"
-                  href="https://snow-school.kz/"
+                  href="https://snow-school-uctk.onrender.com/"
                   target="_blank"
                   rel="noreferrer"
                 >
-                  {tr("Перейти на сайт школы ↗", "Book with the school ↗")}
+                  {tr("Перейти на сайт Snow School ↗", "Open Snow School website ↗")}
                 </a>
               ) : (
                 <div className="dialog-cta-bar">

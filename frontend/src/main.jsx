@@ -449,18 +449,29 @@ function Site() {
                             {tr("Смотреть маршрут", "View route")}{" "}
                             <ArrowUpRight size={14} />
                           </button>
-                          <a
-                            className="wa-inline-btn"
-                            href={whatsappHref(t)}
-                            target="_blank"
-                            rel="noreferrer"
-                            onClick={() =>
-                              log("whatsapp_click", "routes", t.id)
-                            }
-                          >
-                            <MessageCircle size={14} />
-                            <span>WhatsApp</span>
-                          </a>
+                          {t.id === "snow-school" ? (
+                            <a
+                              className="wa-inline-btn"
+                              href="https://snow-school-uctk.onrender.com/"
+                              target="_blank"
+                              rel="noreferrer"
+                            >
+                              <span>Snow School ↗</span>
+                            </a>
+                          ) : (
+                            <a
+                              className="wa-inline-btn"
+                              href={whatsappHref(t)}
+                              target="_blank"
+                              rel="noreferrer"
+                              onClick={() =>
+                                log("whatsapp_click", "routes", t.id)
+                              }
+                            >
+                              <MessageCircle size={14} />
+                              <span>WhatsApp</span>
+                            </a>
+                          )}
                         </div>
                       </div>
                     </article>
@@ -548,6 +559,13 @@ function Site() {
               rel="noreferrer"
             >
               {tr("Условия бронирования ↗", "Booking terms ↗")}
+            </a>
+            <a
+              href="https://snow-school-uctk.onrender.com/"
+              target="_blank"
+              rel="noreferrer"
+            >
+              {tr("Партнёр · Almaty Snow School ↗", "Partner · Almaty Snow School ↗")}
             </a>
             <a href="#travel-guide">
               {tr("Фотоархив (22 альбома)", "Photo archive (22 albums)")}

@@ -37,6 +37,8 @@ export function openStore(filename) {
   return {
     async settings() { const row=db.prepare("SELECT value FROM settings WHERE id=?").get("whatsapp"); return row ? JSON.parse(row.value) : null; },
     async saveSettings(value) { db.prepare("INSERT INTO settings VALUES (?,?) ON CONFLICT(id) DO UPDATE SET value=excluded.value").run("whatsapp",JSON.stringify(value)); },
+    async aiConfig() { const row=db.prepare("SELECT value FROM settings WHERE id=?").get("ai"); return row ? JSON.parse(row.value) : null; },
+    async saveAiConfig(value) { db.prepare("INSERT INTO settings VALUES (?,?) ON CONFLICT(id) DO UPDATE SET value=excluded.value").run("ai",JSON.stringify(value)); },
     publicContent() {
       return db
         .prepare(
