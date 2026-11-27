@@ -1216,6 +1216,25 @@ export default function Editor() {
     );
   }
 
+  const activeOriginal =
+    items.find((x) => x.id === selectedId) || items[1] || items[0];
+  const activeForm = draftMap[activeOriginal.id] || activeOriginal;
+  const activeEdited =
+    JSON.stringify(activeForm) !== JSON.stringify(activeOriginal);
+
+  useEffect(() => {
+    const onKeyDown = (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "s") {
+        if (tab === "studio" && activeEdited && !busy) {
+          e.preventDefault();
+          saveDraft(activeForm);
+        }
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [tab, activeEdited, activeForm, busy]);
+
   return (
     <div className="studio-root">
       <header className="studio-topbar">
@@ -1273,10 +1292,49 @@ export default function Editor() {
         )}
 
         <div className="studio-top-actions">
-          <a className="outline" href="/" target="_blank" rel="noreferrer">
-            Посмотреть сайт <ExternalLink size={14} />
+          {tab === "studio" && (
+            <>
+              <span className="studio-status-chip">
+                <span
+                  className={
+                    !activeOriginal.visible
+                      ? "dot-hidden"
+                      : activeEdited || activeOriginal.changed
+                        ? "dot-draft"
+                        : "dot-live"
+                  }
+                />
+                {statusMsg
+                  ? statusMsg
+                  : activeEdited
+                    ? "Несохранённые правки"
+                    : activeOriginal.changed
+                      ? "Есть черновик"
+                      : "Опубликовано"}
+              </span>
+              <button
+                type="button"
+                className="outline studio-top-btn"
+                disabled={busy || !activeEdited}
+                onClick={() => saveDraft(activeForm)}
+                title="Сохранить черновик (Ctrl+S)"
+              >
+                Сохранить черновик
+              </button>
+              <button
+                type="button"
+                className="button studio-top-btn"
+                disabled={busy || (!activeEdited && !activeOriginal.changed)}
+                onClick={() => publishItem(activeForm, activeEdited)}
+              >
+                Опубликовать
+              </button>
+            </>
+          )}
+          <a className="outline studio-top-btn" href="/" target="_blank" rel="noreferrer">
+            Сайт <ExternalLink size={13} />
           </a>
-          <button type="button" className="outline" onClick={signOut}>
+          <button type="button" className="outline studio-top-btn" onClick={signOut}>
             <LogOut size={14} /> Выйти
           </button>
         </div>
