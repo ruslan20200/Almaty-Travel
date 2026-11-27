@@ -1,4 +1,4 @@
-import { categoryName, priceLabel } from "./offer.js";
+import { categoryName, priceLabel, whatsappHref } from "./offer.js";
 import { t as tr } from "./locale.js";
 import React, { useEffect, useRef, useState } from "react";
 import {
@@ -87,10 +87,7 @@ function Inquiry({ tour }) {
         </p>
         <a
           className="button"
-          href={
-            "https://wa.me/77775259885?text=" +
-            encodeURIComponent(result.message)
-          }
+          href={whatsappHref(tour)}
           target="_blank"
           rel="noreferrer"
           onClick={() => log("whatsapp_click", "request", tour.id)}
@@ -369,10 +366,22 @@ export default function TripDialog({ view, tours, open, close }) {
                 {tr("Записаться в школе ↗", "Book with the school ↗")}
               </a>
             ) : (
-              <button className="button" onClick={() => open("request", tour)}>
-                {tr("Оставить заявку", "Request this experience")}{" "}
-                <ArrowRight size={16} />
-              </button>
+              <div className="cover-actions">
+                <a
+                  className="button"
+                  href={whatsappHref(tour)}
+                  target="_blank"
+                  rel="noreferrer"
+                  onClick={() => log("whatsapp_click", "detail", tour.id)}
+                >
+                  <MessageCircle size={16} />
+                  {tr("Обсудить в WhatsApp", "Chat on WhatsApp")}
+                </a>
+                <button className="link" onClick={() => open("request", tour)}>
+                  {tr("Оставить заявку", "Request this experience")}{" "}
+                  <ArrowRight size={16} />
+                </button>
+              </div>
             )}
           </div>
         </>

@@ -1,9 +1,18 @@
-# Развёртывание
+# Render
 
-Проект Supabase — lulszjifhpcakhindhxt. Сервер подключается к PostgreSQL через DATABASE_URL. Значение из Dashboard → Connect → Session pooler должно содержать действительный пароль базы и закодированные специальные символы. TLS проверяется. Для доменов Supabase сервер использует официальный корневой [сертификат Supabase](https://supabase-downloads.s3-ap-southeast-1.amazonaws.com/prod/ssl/prod-ca-2021.crt) из backend/certs. Ключ sb_publishable предназначен для публичного API и не даёт полномочий на миграции.
+Создайте New → Blueprint в Render и подключите репозиторий ruslan20200/Almaty-Travel, ветку main. Render прочитает render.yaml и соберёт Dockerfile. План free указан для демонстрации. При необходимости выберите другой план в панели Render.
 
-На платформе с поддержкой Docker выберите этот репозиторий, ветку main и Dockerfile в корне. В секретах приложения задайте DATABASE_URL и ALMATY_EDITOR_KEY (независимый случайный ключ длиной от 32 символов). Контейнер учитывает PORT, слушает 0.0.0.0 и отдаёт сайт и API с одного адреса. Проверка готовности — GET /api/content. При запуске сервер создаёт приватную схему almaty_travel, таблицы и недостающие стартовые записи. Редактор, аналитика и заявки используют ту же базу. Существующие SQLite-данные автоматически не импортируются. Для демо без сети по-прежнему доступен локальный режим SQLite.
+При создании заполните DATABASE_URL полной строкой Session pooler из Supabase Dashboard → Connect. Используется пользователь postgres.lulszjifhpcakhindhxt, сервер aws-1-ap-southeast-1.pooler.supabase.com, порт 5432 и база postgres. Пароль базы должен быть внутри URI, специальные символы нужно кодировать.
 
-Без контейнера установите Node.js 26, выполните npm ci, npm run build и npm start. Для публичной среды задайте NODE_ENV=production, HOST=0.0.0.0 и секреты. Пароль от базы и ключ редактора остаются только на сервере.
+ALMATY_EDITOR_KEY автоматически генерируется Blueprint. После создания найдите значение в Environment сервиса. Это ключ входа в /editor. При ручном создании Web Service задайте случайное значение длиной не меньше 32 символов. Для генерации подходит команда:
+`node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"`
 
-Локальную .env можно заполнить на ноутбуке. После смены переменных перезапустите процесс. Если подключение настроено, но база недоступна, приложение сообщает об ошибке запуска. В production отсутствие подключения останавливает запуск.
+Blueprint также задаёт NODE_ENV=production и HOST=0.0.0.0. PORT предоставляет Render. При ручном создании выберите Docker, корневой каталог репозитория, Dockerfile Path ./Dockerfile и Health Check Path /api/content. Команда запуска берётся из Dockerfile.
+
+Сервер хранит материалы, заявки и настройки WhatsApp в PostgreSQL Supabase. При запуске создаёт недостающие таблицы и материалы. Для Supabase включена проверка TLS с официальным сертификатом в backend/certs. Ключи Supabase publishable и service_role приложению не требуются.
+
+После успешного деплоя откройте адрес сервиса, проверьте /api/content и войдите в /editor. Во вкладке WhatsApp задаются номер и два шаблона. Изначально используется +7 707 940 17 55. Поля {tour}, {places} и {price} сервер заменяет данными опубликованной программы.
+
+Номер можно вводить как 87079401755 или +77079401755. Сохранённые настройки переживают рестарт и новый деплой. Ссылка /api/whatsapp?tour=overnight&lang=ru перенаправляет на WhatsApp с текстом выбранной программы. Сообщение отправляет посетитель в WhatsApp.
+
+Локально используются npm ci, npm run build и npm start. Локальная .env содержит DATABASE_URL и при необходимости ALMATY_EDITOR_KEY. Без DATABASE_URL локальная версия использует SQLite. На Render задавайте секреты в Environment.

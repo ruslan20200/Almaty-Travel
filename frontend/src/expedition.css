@@ -469,3 +469,5 @@ footer .brand img {
 .kind-directory {
   border-top: 1px solid var(--line);
 }
+
+.catalogue-entry{border-bottom:1px solid var(--line);padding-block:20px}.catalogue-entry:first-of-type{padding-top:0}.routes .catalogue-entry .trip-card{width:100%;border:0;padding:0}.catalogue-entry .direct-whatsapp{margin-top:10px;min-height:44px}.routes .catalogue-entry .trip-info{animation:none}@media(min-width:901px){.catalogue-entry .direct-whatsapp{margin-left:calc(52.38% + 12px)}}

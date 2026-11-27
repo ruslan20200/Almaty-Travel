@@ -18,3 +18,5 @@ CREATE TABLE IF NOT EXISTS almaty_travel.leads (
   visit uuid, status text NOT NULL, stamp bigint NOT NULL, request_id uuid NOT NULL UNIQUE
 );
 ALTER TABLE almaty_travel.leads ADD COLUMN IF NOT EXISTS contact jsonb;
+
+CREATE TABLE IF NOT EXISTS almaty_travel.settings (id text PRIMARY KEY, value jsonb NOT NULL);

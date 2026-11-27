@@ -1,3 +1,4 @@
+import WhatsAppSettings from "./WhatsAppSettings.jsx";
 import React, { useEffect, useState } from "react";
 import { request } from "./api.js";
 import { Logo, photos } from "./brand.jsx";
@@ -337,6 +338,7 @@ export default function Editor() {
       ) : (
         <>
           <div className="pills">
+            <button aria-pressed={tab==="whatsapp"} onClick={()=>setTab("whatsapp")}>WhatsApp</button>
             <button
               aria-pressed={tab === "content"}
               onClick={() => setTab("content")}
@@ -359,7 +361,7 @@ export default function Editor() {
               Выйти
             </button>
           </div>
-          {tab === "sales" ? (
+          {tab === "whatsapp" ? <WhatsAppSettings token={token} /> : tab === "sales" ? (
             <Sales token={token} items={items} />
           ) : (
             <>

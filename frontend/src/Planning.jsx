@@ -1,3 +1,4 @@
+import {whatsappHref} from "./offer.js";
 import React from "react";
 import { ArrowUpRight } from "lucide-react";
 import { t } from "./locale.js";
@@ -55,7 +56,7 @@ export default function Planning() {
             <p>{answer}</p>
           </details>
         ))}
-        <a className="link" href="https://wa.me/77775259885">
+        <a className="link" href={whatsappHref()}>
           {t("Задать свой вопрос", "Ask the agency")} <ArrowUpRight size={16} />
         </a>
       </div>

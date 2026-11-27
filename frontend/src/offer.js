@@ -30,3 +30,5 @@ export function matchesQuery(item, query) {
     .split(/\s+/)
     .every((word) => haystack.includes(word));
 }
+
+export function whatsappHref(tour) { return "/api/whatsapp?lang="+t("ru","en")+(tour ? "&tour="+encodeURIComponent(tour.id) : ""); }

@@ -38,7 +38,7 @@ const site = createServer(async (req, res) => {
         {
           method: req.method,
           headers,
-          redirect: "error",
+          redirect: "manual",
           ...(["POST", "PUT"].includes(req.method)
             ? { body: req, duplex: "half" }
             : {}),
@@ -46,6 +46,7 @@ const site = createServer(async (req, res) => {
       );
       res.writeHead(response.status, {
         "Content-Type": "application/json; charset=utf-8",
+      ...(response.headers.get("location") ? { Location: response.headers.get("location") } : {}),
         "Cache-Control": "no-store",
       });
       return res.end(Buffer.from(await response.arrayBuffer()));

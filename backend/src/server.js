@@ -1,3 +1,4 @@
+import { defaults, normalizeSettings, whatsappLink } from "./whatsapp.js";
 import { createServer } from "node:http";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { randomBytes } from "node:crypto";
@@ -65,6 +66,21 @@ export function startApi({
     }
     const url = req.url.split("?")[0];
     try {
+      if (url === "/api/settings" && req.method === "GET")
+        return send(200, (await store.settings()) || defaults);
+      if (url === "/api/whatsapp" && req.method === "GET") {
+        const params = new URL(req.url, "http://localhost").searchParams;
+        const lang = params.get("lang") === "en" ? "en" : "ru";
+        const id = params.get("tour");
+        const tour = id ? (await store.publicContent()).find(t=>t.id===id && t.id!=="home") : null;
+        if (id && !tour) return send(404,{error:"Маршрут недоступен"});
+        const settings = (await store.settings()) || defaults;
+        const text = lang === "en" ? {...tour,...tour?.en} : tour;
+        const listing = listingInfo[id];
+        const price = text?.rate || (listing?.amount ? listing.amount+" USD" : lang === "en" ? "on request" : "по запросу");
+        res.writeHead(302, {Location:whatsappLink(settings,{tour:text?.title || (lang==="en"?"a trip from Almaty":"поездка из Алматы"),places:text?.places || "Almaty",price},lang),"Cache-Control":"no-store"});
+        return res.end();
+      }
       if (url === "/api/content" && req.method === "GET")
         return send(200, (await store.publicContent()).map(row => ({...row, listing: listingInfo[row.id] || null})));
       async function payload() {
@@ -93,6 +109,14 @@ export function startApi({
         return send(404, { error: "Раздел не найден" });
       if (req.headers.authorization !== "Bearer " + key)
         return send(401, { error: "Проверь ключ редактора" });
+      if (url === "/api/editor/settings") {
+        if (req.method === "GET") return send(200,(await store.settings()) || defaults);
+        if (req.method !== "PUT") return send(405,{error:"Метод недоступен"});
+        const value=normalizeSettings(await payload());
+        if (!value) return send(400,{error:"Проверь номер и оба шаблона (до 2000 символов)"});
+        await store.saveSettings(value);
+        return send(200,value);
+      }
       if (url === "/api/editor/content" && req.method === "GET")
         return send(200, await store.drafts());
       if (url === "/api/editor/sales" && req.method === "GET")

@@ -1,5 +1,10 @@
 import TravelLibrary from "./TravelLibrary.jsx";
-import { priceLabel, categoryName, matchesQuery } from "./offer.js";
+import {
+  priceLabel,
+  categoryName,
+  matchesQuery,
+  whatsappHref,
+} from "./offer.js";
 import { t as tr, useLanguage, localize } from "./locale.js";
 import Planning from "./Planning.jsx";
 import develop from "./vendor/taste/moment.js";
@@ -128,6 +133,12 @@ function Site() {
     if (kind === "detail") log("tour_view", "detail", tour.id);
     if (kind === "compare") log("compare", "compare");
   }
+  const [whatsappPhone, setWhatsappPhone] = useState("+7 707 940 17 55");
+  useEffect(() => {
+    request("settings")
+      .then((value) => setWhatsappPhone("+" + value.phone))
+      .catch(() => {});
+  }, []);
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState("");
   const [limit, setLimit] = useState(6);
@@ -262,32 +273,44 @@ function Site() {
                 {filtered.length}
               </p>
               {filtered.slice(0, limit).map((t) => (
-                <button
-                  key={t.id}
-                  className="trip-card"
-                  style={{ viewTransitionName: "card-" + t.id }}
-                  onClick={() => open("detail", t)}
-                >
-                  <div className="trip-image">
-                    <img
-                      src={"/photos/" + t.photo}
-                      alt={photoLabel(t.photo)}
-                      loading="lazy"
-                    />
-                    <span>
-                      <CalendarDays size={14} /> {duration(t.days)}
-                    </span>
-                  </div>
-                  <div className="trip-info">
-                    <div>
-                      <small>{t.places}</small>
-                      <h3>{t.title}</h3>
-                      <p>{t.description}</p>
-                      <strong className="offer-price">{priceLabel(t)}</strong>
+                <div className="catalogue-entry" key={t.id}>
+                  <button
+                    className="trip-card"
+                    style={{ viewTransitionName: "card-" + t.id }}
+                    onClick={() => open("detail", t)}
+                  >
+                    <div className="trip-image">
+                      <img
+                        src={"/photos/" + t.photo}
+                        alt={photoLabel(t.photo)}
+                        loading="lazy"
+                      />
+                      <span>
+                        <CalendarDays size={14} /> {duration(t.days)}
+                      </span>
                     </div>
-                    <ArrowUpRight size={22} />
-                  </div>
-                </button>
+                    <div className="trip-info">
+                      <div>
+                        <small>{t.places}</small>
+                        <h3>{t.title}</h3>
+                        <p>{t.description}</p>
+                        <strong className="offer-price">{priceLabel(t)}</strong>
+                      </div>
+                      <ArrowUpRight size={22} />
+                    </div>
+                  </button>
+                  <a
+                    className="link direct-whatsapp"
+                    href={whatsappHref(t)}
+                    target="_blank"
+                    rel="noreferrer"
+                    onClick={() => log("whatsapp_click", "routes", t.id)}
+                  >
+                    <MessageCircle size={16} />
+                    {tr("Спросить в WhatsApp", "Ask on WhatsApp")}{" "}
+                    <ArrowUpRight size={15} />
+                  </a>
+                </div>
               ))}
               {filtered.length > limit && (
                 <button
@@ -332,8 +355,8 @@ function Site() {
           </div>
           <div>
             <h3>{tr("Связаться с агентством", "Contact the agency")}</h3>
-            <a href="https://wa.me/77775259885">
-              <MessageCircle size={16} /> +7 777 525 98 85
+            <a href={whatsappHref()}>
+              <MessageCircle size={16} /> {whatsappPhone}
             </a>
             <a href="mailto:kztravel@mail.ru">
               <Mail size={16} /> kztravel@mail.ru

@@ -8,6 +8,7 @@ export function openStore(filename) {
       id TEXT PRIMARY KEY, position INTEGER NOT NULL, draft TEXT NOT NULL,
       published TEXT NOT NULL, version INTEGER NOT NULL DEFAULT 1
     )`);
+  db.exec("CREATE TABLE IF NOT EXISTS settings (id TEXT PRIMARY KEY, value TEXT NOT NULL)");
   const columns = db
     .prepare("PRAGMA table_info(content)")
     .all()
@@ -34,6 +35,8 @@ export function openStore(filename) {
     seed.map(({ id, ...fields }) => [id, fields]),
   );
   return {
+    async settings() { const row=db.prepare("SELECT value FROM settings WHERE id=?").get("whatsapp"); return row ? JSON.parse(row.value) : null; },
+    async saveSettings(value) { db.prepare("INSERT INTO settings VALUES (?,?) ON CONFLICT(id) DO UPDATE SET value=excluded.value").run("whatsapp",JSON.stringify(value)); },
     publicContent() {
       return db
         .prepare(

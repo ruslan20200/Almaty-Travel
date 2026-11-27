@@ -33,6 +33,8 @@ export function repositories(pool) {
   const rows = async (sql, args = []) => (await pool.query(sql, args)).rows;
   const count = async (sql, args) => (await pool.query(sql, args)).rowCount;
   const store = {
+    async settings() { return (await rows("SELECT value FROM almaty_travel.settings WHERE id=$1", ["whatsapp"]))[0]?.value || null; },
+    async saveSettings(value) { await pool.query("INSERT INTO almaty_travel.settings(id,value) VALUES($1,$2) ON CONFLICT(id) DO UPDATE SET value=excluded.value",["whatsapp",value]); },
     async publicContent() {
       return (
         await rows(

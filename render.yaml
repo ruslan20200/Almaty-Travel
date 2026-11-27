@@ -1,0 +1,18 @@
+services:
+  - type: web
+    name: almaty-travel
+    runtime: docker
+    plan: free
+    branch: main
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /api/content
+    envVars:
+      - key: DATABASE_URL
+        sync: false
+      - key: ALMATY_EDITOR_KEY
+        generateValue: true
+      - key: NODE_ENV
+        value: production
+      - key: HOST
+        value: 0.0.0.0
